@@ -17,10 +17,16 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [ ] Complete final security review of PR diff.
 
 ## Phase 2 — Source acquisition
-- [ ] Add optional yt-dlp adapter behind explicit URL mode.
-- [ ] Enforce URL policy, redirect/IP protections, duration and size ceilings.
+- [x] Add strict HTTPS entry-URL validation with an exact source-host allowlist.
+- [x] Reject URL credentials, non-default ports, IP-literal hosts, fragments, malformed/oversized URLs, and unsupported hosts.
+- [x] Resolve DNS and reject any non-global A/AAAA answer; fail closed on DNS errors.
+- [ ] Build a network transport that validates every connection destination, redirect, extractor request, manifest, and media segment (including DNS-rebinding protection).
+- [ ] Add optional yt-dlp adapter only after the complete outbound network boundary is verified.
+- [ ] Enforce duration, byte-size, wall-clock, and playlist limits.
 - [ ] Prefer native captions and preserve source attribution.
 - [ ] Document supported sources and legal/platform restrictions.
+
+**Current gate:** URL intake validation is implemented; network downloading remains disabled. The URL validator alone is not an SSRF boundary.
 
 ## Phase 3 — Evidence and analysis
 - [ ] Evidence ledger schema and timestamp validation.
