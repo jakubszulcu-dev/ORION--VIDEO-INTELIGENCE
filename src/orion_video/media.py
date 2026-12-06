@@ -105,7 +105,7 @@ def extract_frames(
         "-start_number", "0", "-q:v", "3", "-n", str(pattern),
     ]
     try:
-        subprocess.run(
+        result = subprocess.run(
             command, check=True, capture_output=True, text=True,
             timeout=timeout_seconds, shell=False,
         )
@@ -114,7 +114,7 @@ def extract_frames(
 
     timestamps = [
         float(value)
-        for value in re.findall(r"pts_time:(-?\\d+(?:\\.\\d+)?)", result.stderr)
+        for value in re.findall(r"pts_time:(-?\d+(?:\.\d+)?)", result.stderr)
     ]
     evidence: list[FrameEvidence] = []
     for index, timestamp in enumerate(timestamps[:count]):
