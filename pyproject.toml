@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orion-video-intelligence"
+version = "0.1.0"
+description = "Evidence-first, local-first video analysis toolkit"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary project; see upstream notices for any reused code." }
+authors = [{ name = "ORION Video Intelligence contributors" }]
+dependencies = []
+
+[project.optional-dependencies]
+download = ["yt-dlp>=2026.1.0"]
+dev = ["pytest>=8.0", "ruff>=0.9"]
+
+[project.scripts]
+orion-video = "orion_video.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
