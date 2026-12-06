@@ -13,7 +13,7 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Latest verified CI commit: `94e6029367692038412d5935f81b9ad75bbb0188`.
 - CI runs `47717219738` (push) and `47717225208` (PR) completed successfully; 52 tests passed and Ruff passed.
 - Audit snapshot before the audit-only commit: the 100 most recent workflow runs contained 42 successes and 58 failures. Those failures are historical intermediate commits; the current head has two successful runs. Do not describe the entire run history as green.
-- Latest branch heads: `bootstrap/v1` at `94e6029367692038412d5935f81b9ad75bbb0188`; `main` remains at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
+- Latest verified code-bearing commit: `94e6029367692038412d5935f81b9ad75bbb0188`; `main` remains unchanged at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
 - GitHub reports `protected=false` for both `main` and `bootstrap/v1`; branch protection/required status checks are not configured.
 - Earlier Phase 1 baseline run `47691962533` and PR run `47691964908` passed with 20 tests; these are historical baseline results, not the current test count.
 - CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
@@ -186,6 +186,12 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Commit `94e6029367692038412d5935f81b9ad75bbb0188` validates the pixel ceiling across every video stream, not just the first FFprobe stream.
 - Push CI run `47717219738` and PR CI run `47717225208` both completed successfully.
 - Verified test output: 52 passed; Ruff reported all checks passed.
-- PR #1 remains open and Draft; its head matches `94e6029`. `main` remains unchanged at `3c2f54e`.
+- PR #1 remains open and Draft; the latest code-bearing commit is `94e6029`. `main` remains unchanged at `3c2f54e`.
 - Local input ceiling: 2 GiB. Maximum frame dimensions: 33,177,600 pixels per video stream.
 - Remaining resource risks: aggregate extracted-frame output bytes and FFprobe stdout are not yet hard-capped; FFmpeg/FFprobe are not yet OS/container filesystem-isolated.
+
+
+## Documentation consistency correction — 2026-12-06
+
+- Updated the security residual-risk text and threat-model table to reflect the implemented 2 GiB input-file ceiling and the 33,177,600-pixel ceiling applied to every video stream.
+- Aggregate extracted-frame output bytes and FFprobe stdout capture remain unbounded and are still open risks.
