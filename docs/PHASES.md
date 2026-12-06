@@ -7,11 +7,13 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [x] Python package and CLI skeleton.
 - [x] Local media metadata via ffprobe.
 - [x] Bounded timestamp-based frame extraction via ffmpeg.
-- [x] SRT/WebVTT caption parsing.
+- [x] SRT/WebVTT caption parsing, including WebVTT short timestamps.
 - [x] Unit tests for caption parsing and input limits.
 - [x] CI workflow.
-- [ ] Execute CI and resolve any failures.
+- [x] Single-process frame extraction with total timeout, six-hour media-duration ceiling, isolated output directory, and no-overwrite behavior.
+- [ ] Verify CI after latest hardening commits.
 - [ ] Add synthetic media fixture and end-to-end CLI test.
+- [ ] Complete security review of PR diff.
 
 ## Phase 2 — Source acquisition
 - [ ] Add optional yt-dlp adapter behind explicit URL mode.
