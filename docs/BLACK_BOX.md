@@ -10,9 +10,9 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
 - PR remains draft and unmerged; `main` has not been changed.
-- Latest confirmed green CI before the current integration-test/import cleanup: commit `2df9d1978e486ec427c05b72c2f7fcc283abc53a`, push run `47691334940` and PR run `47691340815`; 17 tests passed and Ruff passed.
-- Current branch head is newer than that confirmed green commit. CI for the latest changes is pending; do not claim the current branch is green until its push and PR runs both succeed.
-- CI now installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
+- Latest verified CI commit: `c61acf2d70d1f58590266b759fe1473536a151d7`.
+- Push run `47691962533` and PR run `47691964908` both completed successfully. The suite reported 20 passed; Ruff passed.
+- CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
 - No API keys, paid services, URL downloading, transcription, model calls, or cloud uploads are configured or implemented.
 
 ## User goals and constraints
@@ -22,7 +22,7 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Avoid paid API usage at the start.
 - Do not modify or integrate with PROJECT-ORION-V2 without a separate explicit decision.
 - Keep media transfer to cloud providers explicit and opt-in.
-- Do not merge the draft PR until the complete diff has been reviewed and the latest CI is green.
+- Do not merge the draft PR until the complete diff has been reviewed and the user explicitly approves the merge.
 
 ## Upstream reference
 
@@ -41,6 +41,7 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - A timeout applied separately to each FFmpeg process would permit total runtime to grow with frame count. Frame extraction is now performed in one FFmpeg process with one operation timeout.
 - Frame outputs are written to a newly created per-run directory and FFmpeg is instructed not to overwrite existing files.
 - Timestamp metadata is read from FFmpeg's `showinfo` output; do not substitute intended sample intervals for actual presentation timestamps.
+- Local caption files are capped at 20 MiB.
 - Ruff's import sorting depends on first-party package discovery. The project explicitly declares `orion_video` as first-party; avoid adding extra blank lines around imports.
 - Keep URL acquisition out of the local-only phase; SSRF and redirect protections are mandatory before any URL ingestion is implemented.
 
@@ -58,7 +59,7 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 
 ### Phase 1 — Local deterministic MVP
 
-**Status:** Implemented on the draft PR; latest CI verification pending.
+**Status:** Implemented and CI-verified on the draft PR.
 
 - [x] Add local-only Python package and CLI.
 - [x] Add ffprobe metadata inspection.
@@ -66,19 +67,21 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - [x] Add total operation timeout, six-hour duration ceiling, per-run output directory, and no-overwrite mode.
 - [x] Capture actual frame presentation timestamps from FFmpeg output.
 - [x] Add SRT and common WebVTT parsing, including short timestamps and cue settings.
+- [x] Cap local caption files at 20 MiB.
 - [x] Add unit tests for parser, validation limits, extraction output isolation, and timestamp reporting.
 - [x] Add synthetic media integration test and install FFmpeg in CI.
 - [x] Upgrade CI actions to current Node 24-compatible major versions.
-- [ ] Verify CI on latest branch head after integration test and Ruff import cleanup.
+- [x] Verify latest push and PR CI on commit `c61acf2d70d1f58590266b759fe1473536a151d7`.
 - [ ] Complete review of all files in PR diff.
+- [ ] Decide whether to mark PR ready for review; do not merge without explicit user approval.
 
 ## Test and verification log
 
-- Green baseline before current integration test: commit `2df9d1978e486ec427c05b72c2f7fcc283abc53a`, push run `47691334940` and PR run `47691340815`; 17 passed in 0.05s, Ruff success.
-- The synthetic media test was initially skipped because FFmpeg was not guaranteed on the runner. CI now installs FFmpeg explicitly so the integration test can execute rather than silently skip.
-- An intermediate CI run reported one Ruff `I001` import-formatting issue in `tests/test_media_integration.py`; first-party import discovery was made explicit and the extra blank line removed. Latest CI must confirm the fix.
-- Current suite is expected to contain 18 tests when FFmpeg is installed. This is not yet a verified result.
-- Latest changes include actual FFmpeg `showinfo` timestamp extraction; the integration test should validate the expected sample timestamps against a synthetic clip.
+- Latest CI commit: `c61acf2d70d1f58590266b759fe1473536a151d7`.
+- Push run `47691962533`: success; 20 passed in 0.27s; Ruff success.
+- PR run `47691964908`: success; 20 passed in 0.32s; Ruff success.
+- The synthetic media integration test executes against an FFmpeg-generated 3-second test clip; CI explicitly installs FFmpeg/FFprobe.
+- Earlier Ruff failures and their causes were fixed: a nested `with` statement, import ordering/extra blank line. The final verified commit is green.
 - No model calls, URL downloads, transcription, or cloud uploads are implemented.
 
 ## Known limitations / follow-up
