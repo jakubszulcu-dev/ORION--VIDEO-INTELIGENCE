@@ -245,3 +245,75 @@ def test_probe_rejects_malformed_metadata_structure(tmp_path, payload):
         pytest.raises(MediaToolError, match="invalid"),
     ):
         probe_media(source)
+
+
+
+def test_frame_output_limit_is_enforced_during_ffmpeg_run(tmp_path):
+    from orion_video.media import MAX_FRAME_OUTPUT_BYTES
+
+    source = tmp_path / "input.mp4"
+    source.touch()
+    info = MediaInfo(str(source), 2.0, 320, 240, "h264", None)
+
+    class FakeProcess:
+        returncode = 0
+
+        def __init__(self, command, **kwargs):
+            import io
+            self.stderr = io.BytesIO(b"")
+
+        def poll(self):
+            return None
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -15
+
+        def kill(self):
+            self.returncode = -9
+
+    def fake_popen(command, **kwargs):
+        output = Path(command[-1]).parent / "frame_0000.jpg"
+        output.write_bytes(b"12345")
+        return FakeProcess(command, **kwargs)
+
+    with (
+        patch("orion_video.media.probe_media", return_value=info),
+        patch("orion_video.media._tool", return_value="/usr/bin/ffmpeg"),
+        patch("orion_video.media.MAX_FRAME_OUTPUT_BYTES", 4),
+        patch("orion_video.media.subprocess.Popen", side_effect=fake_popen),
+        pytest.raises(MediaToolError, match="512 MiB output limit"),
+    ):
+        extract_frames(source, tmp_path / "out", interval_seconds=1)
+
+
+def test_ffmpeg_stderr_limit_is_enforced(tmp_path):
+    import io
+    from orion_video.media import _run_ffmpeg_bounded
+
+    class FakeProcess:
+        returncode = 0
+
+        def __init__(self, command, **kwargs):
+            self.stderr = io.BytesIO(b"123456")
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -15
+
+        def kill(self):
+            self.returncode = -9
+
+    with (
+        patch("orion_video.media.MAX_FFMPEG_STDERR_BYTES", 4),
+        patch("orion_video.media.subprocess.Popen", side_effect=FakeProcess),
+        pytest.raises(MediaToolError, match="diagnostic output exceeds"),
+    ):
+        _run_ffmpeg_bounded(["ffmpeg"], tmp_path, 5)

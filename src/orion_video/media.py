@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -21,6 +23,8 @@ class MediaToolError(RuntimeError):
 MAX_EXTRACTION_DURATION_SECONDS = 6 * 60 * 60
 MAX_INPUT_FILE_BYTES = 2 * 1024 * 1024 * 1024
 MAX_FRAME_PIXELS = 33_177_600
+MAX_FRAME_OUTPUT_BYTES = 512 * 1024 * 1024
+MAX_FFMPEG_STDERR_BYTES = 8 * 1024 * 1024
 LOCAL_INPUT_PROTOCOLS = "file"
 
 
@@ -105,6 +109,94 @@ def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
     )
 
 
+
+def _run_ffmpeg_bounded(
+    command: list[str], run_dir: Path, timeout_seconds: float
+) -> subprocess.CompletedProcess[str]:
+    """Run FFmpeg while enforcing output-directory and diagnostic-output ceilings."""
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        shell=False,
+    )
+    stderr_data = bytearray()
+    stderr_limit_exceeded = threading.Event()
+
+    def drain_stderr() -> None:
+        assert process.stderr is not None
+        while chunk := process.stderr.read(64 * 1024):
+            remaining = MAX_FFMPEG_STDERR_BYTES - len(stderr_data)
+            if remaining > 0:
+                stderr_data.extend(chunk[:remaining])
+            if len(chunk) > remaining:
+                stderr_limit_exceeded.set()
+                try:
+                    process.terminate()
+                except OSError:
+                    pass
+
+    reader = threading.Thread(target=drain_stderr, daemon=True)
+    reader.start()
+    deadline = time.monotonic() + timeout_seconds
+    output_limit_exceeded = False
+    timed_out = False
+    try:
+        while process.poll() is None:
+            try:
+                output_bytes = sum(
+                    entry.stat(follow_symlinks=False).st_size
+                    for entry in os.scandir(run_dir)
+                    if entry.is_file(follow_symlinks=False)
+                )
+            except OSError as exc:
+                process.terminate()
+                raise MediaToolError("Could not inspect the frame output directory.") from exc
+            if output_bytes > MAX_FRAME_OUTPUT_BYTES:
+                output_limit_exceeded = True
+                process.terminate()
+                break
+            if stderr_limit_exceeded.is_set():
+                break
+            if time.monotonic() >= deadline:
+                timed_out = True
+                process.terminate()
+                break
+            time.sleep(0.05)
+    finally:
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+        reader.join(timeout=2)
+        if process.stderr is not None:
+            process.stderr.close()
+
+    if reader.is_alive():
+        process.kill()
+        raise MediaToolError("FFmpeg diagnostic stream did not close.")
+    if stderr_limit_exceeded.is_set():
+        raise MediaToolError("FFmpeg diagnostic output exceeds the 8 MiB limit.")
+    if output_limit_exceeded:
+        raise MediaToolError("Extracted frames exceed the 512 MiB output limit.")
+    if timed_out:
+        raise subprocess.TimeoutExpired(command, timeout_seconds)
+
+    output_bytes = sum(
+        entry.stat(follow_symlinks=False).st_size
+        for entry in os.scandir(run_dir)
+        if entry.is_file(follow_symlinks=False)
+    )
+    if output_bytes > MAX_FRAME_OUTPUT_BYTES:
+        raise MediaToolError("Extracted frames exceed the 512 MiB output limit.")
+    stderr = bytes(stderr_data).decode("utf-8", errors="replace")
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command, stderr=stderr)
+    return subprocess.CompletedProcess(command, process.returncode, stdout="", stderr=stderr)
+
+
 def extract_frames(
     path: str | Path,
     output_dir: str | Path,
@@ -146,10 +238,7 @@ def extract_frames(
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise MediaToolError("Media probing exhausted the total frame extraction time limit.")
-        result = subprocess.run(
-            command, check=True, capture_output=True, text=True,
-            timeout=remaining, shell=False,
-        )
+        result = _run_ffmpeg_bounded(command, run_dir, remaining)
         timestamps = [
             float(value)
             for value in re.findall(r"pts_time:(-?\d+(?:\.\d+)?)", result.stderr)
