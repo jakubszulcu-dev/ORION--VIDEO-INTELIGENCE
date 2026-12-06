@@ -11,7 +11,6 @@ import socket
 import urllib.parse
 
 
-
 SUPPORTED_SOURCE_HOSTS = frozenset(
     {
         "youtube.com",
