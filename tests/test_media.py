@@ -1,6 +1,10 @@
+from pathlib import Path
+from unittest.mock import patch
+
 import pytest
 
-from orion_video.media import extract_frames
+from orion_video.media import MediaToolError, extract_frames
+from orion_video.models import MediaInfo
 
 
 @pytest.mark.parametrize("interval", [0, -1, float("nan"), float("inf")])
@@ -13,3 +17,44 @@ def test_reject_invalid_frame_interval(tmp_path, interval):
 def test_reject_invalid_frame_limit(tmp_path, max_frames):
     with pytest.raises(ValueError):
         extract_frames("not-used.mp4", tmp_path, max_frames=max_frames)
+
+
+@pytest.mark.parametrize("timeout", [0, -1, float("nan"), float("inf")])
+def test_reject_invalid_timeout_before_probing(tmp_path, timeout):
+    with patch("orion_video.media.probe_media") as probe:
+        with pytest.raises(ValueError):
+            extract_frames("not-used.mp4", tmp_path, timeout_seconds=timeout)
+    probe.assert_not_called()
+
+
+def test_extraction_uses_fresh_run_directory_and_never_overwrites(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    info = MediaInfo(str(source), 21.0, 640, 480, "h264", None)
+
+    def fake_run(command, **kwargs):
+        Path(command[-1]).write_bytes(b"frame")
+
+    with (
+        patch("orion_video.media.probe_media", return_value=info),
+        patch("orion_video.media._tool", return_value="/usr/bin/ffmpeg"),
+        patch("orion_video.media.subprocess.run", side_effect=fake_run) as run,
+    ):
+        result = extract_frames(source, tmp_path / "out", interval_seconds=10)
+
+    assert len(result) == 3
+    assert len({Path(item.path).parent for item in result}) == 1
+    assert Path(result[0].path).parent.name.startswith("orion-run-")
+    assert all(call.kwargs["shell"] is False for call in run.call_args_list)
+    assert all("-n" in call.args[0] for call in run.call_args_list)
+
+
+def test_rejects_video_over_duration_limit(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    info = MediaInfo(str(source), 6 * 60 * 60 + 1, 640, 480, "h264", None)
+    with (
+        patch("orion_video.media.probe_media", return_value=info),
+        pytest.raises(MediaToolError, match="six-hour"),
+    ):
+        extract_frames(source, tmp_path / "out")
