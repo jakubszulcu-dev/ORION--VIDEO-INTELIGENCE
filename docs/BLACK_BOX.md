@@ -9,10 +9,11 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Initial repository contained only `README.md`.
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
-- PR remains draft and unmerged; `main` has not been changed. Current PR snapshot: 83 commits, 20 changed files, 1,465 additions, 1 deletion; no reviews or review comments.
-- Latest verified CI commit: `859de84222f76131f9018e62c98bbc60c3cd6f8a`.
-- CI runs `47708932763` (push) and `47708941619` (PR) completed successfully; 46 tests passed and Ruff passed.
+- PR remains draft and unmerged; `main` has not been changed. Current PR snapshot: 86 commits, 20 changed files, 1,562 additions, 1 deletion; no reviews or review comments.
+- Latest verified CI commit: `94e6029367692038412d5935f81b9ad75bbb0188`.
+- CI runs `47717219738` (push) and `47717225208` (PR) completed successfully; 52 tests passed and Ruff passed.
 - Audit snapshot before the audit-only commit: the 100 most recent workflow runs contained 42 successes and 58 failures. Those failures are historical intermediate commits; the current head has two successful runs. Do not describe the entire run history as green.
+- Latest branch heads: `bootstrap/v1` at `94e6029367692038412d5935f81b9ad75bbb0188`; `main` remains at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
 - GitHub reports `protected=false` for both `main` and `bootstrap/v1`; branch protection/required status checks are not configured.
 - Earlier Phase 1 baseline run `47691962533` and PR run `47691964908` passed with 20 tests; these are historical baseline results, not the current test count.
 - CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
@@ -178,3 +179,13 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - These checks do not constitute OS/container isolation. Aggregate frame-output bytes and FFprobe stdout capture remain unbounded; do not describe resource exhaustion as fully mitigated.
 - URL downloading remains disabled pending the isolated worker and enforced egress gateway.
 - Follow-up stream-selection review found that checking only the first FFprobe video stream could miss a larger secondary stream selected by FFmpeg. Updated admission checks to validate every video stream and fail closed on missing/invalid dimensions; added a regression test for an oversized secondary stream.
+
+
+## Latest verified checkpoint — 2026-12-06 23:37 UTC
+
+- Commit `94e6029367692038412d5935f81b9ad75bbb0188` validates the pixel ceiling across every video stream, not just the first FFprobe stream.
+- Push CI run `47717219738` and PR CI run `47717225208` both completed successfully.
+- Verified test output: 52 passed; Ruff reported all checks passed.
+- PR #1 remains open and Draft; its head matches `94e6029`. `main` remains unchanged at `3c2f54e`.
+- Local input ceiling: 2 GiB. Maximum frame dimensions: 33,177,600 pixels per video stream.
+- Remaining resource risks: aggregate extracted-frame output bytes and FFprobe stdout are not yet hard-capped; FFmpeg/FFprobe are not yet OS/container filesystem-isolated.
