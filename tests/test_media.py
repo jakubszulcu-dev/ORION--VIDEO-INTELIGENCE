@@ -1,4 +1,5 @@
 import io
+import io
 import json
 import subprocess
 from pathlib import Path
@@ -6,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from orion_video.media import MediaToolError, extract_frames, probe_media
+from orion_video.media import MediaToolError, _run_ffmpeg_bounded, extract_frames, probe_media
 from orion_video.models import MediaInfo
 
 
@@ -329,9 +330,6 @@ def test_frame_output_limit_is_enforced_during_ffmpeg_run(tmp_path):
 
 
 def test_ffmpeg_stderr_limit_is_enforced(tmp_path):
-    import io
-    from orion_video.media import _run_ffmpeg_bounded
-
     class FakeProcess:
         returncode = 0
 
