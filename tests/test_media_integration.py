@@ -6,7 +6,6 @@ import pytest
 
 from orion_video.media import extract_frames, probe_media
 
-
 TOOLS_AVAILABLE = shutil.which("ffmpeg") and shutil.which("ffprobe")
 
 
