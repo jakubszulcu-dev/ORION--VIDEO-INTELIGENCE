@@ -9,10 +9,11 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Initial repository contained only `README.md`.
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
-- PR remains draft and unmerged; `main` has not been changed.
-- Latest verified CI commit before this audit: `f210ae0e6a5687fabbbf30d4fe6348f6cc0c1012`.
-- CI runs `47695412217` (push) and `47695417746` (PR) completed successfully; 45 tests passed and Ruff passed.
-- Audit snapshot: the 100 most recent workflow runs contained 42 successes and 58 failures. Those failures are historical intermediate commits; the current head has two successful runs. Do not describe the entire run history as green.
+- PR remains draft and unmerged; `main` has not been changed. Current PR snapshot: 83 commits, 20 changed files, 1,465 additions, 1 deletion; no reviews or review comments.
+- Latest verified CI commit: `859de84222f76131f9018e62c98bbc60c3cd6f8a`.
+- CI runs `47708932763` (push) and `47708941619` (PR) completed successfully; 46 tests passed and Ruff passed.
+- Audit snapshot before the audit-only commit: the 100 most recent workflow runs contained 42 successes and 58 failures. Those failures are historical intermediate commits; the current head has two successful runs. Do not describe the entire run history as green.
+- GitHub reports `protected=false` for both `main` and `bootstrap/v1`; branch protection/required status checks are not configured.
 - Earlier Phase 1 baseline run `47691962533` and PR run `47691964908` passed with 20 tests; these are historical baseline results, not the current test count.
 - CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
 - No API keys, paid services, URL downloading, transcription, model calls, or cloud uploads are configured or implemented.
@@ -164,5 +165,6 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - The local FFmpeg protocol allowlist is `file`, not `file,pipe`. `file` blocks network protocols but does not sandbox local filesystem access.
 - Audit found a stale `file,pipe` statement in the Phase 2 checklist and an outdated "latest verified CI" header; both are corrected in this change.
 - Audit identified missing hard ceilings for input file bytes, decoded pixel dimensions, aggregate extracted-frame bytes, and FFprobe stdout capture. These remain open resource-exhaustion risks.
-- Added a regression test that verifies failed frame extraction removes only its run-specific directory and preserves a user file in the selected output directory.
+- Added a regression test that verifies failed frame extraction removes only its run-specific directory and preserves a user file in the selected output directory. Verified in the final 46-test CI run.
+- Final audit-test verification: commit `859de84222f76131f9018e62c98bbc60c3cd6f8a`, push run `47708932763`, PR run `47708941619`; both completed successfully with 46 tests and Ruff.
 - This audit is a focused code/configuration review, not a formal penetration test or independent third-party security certification.
