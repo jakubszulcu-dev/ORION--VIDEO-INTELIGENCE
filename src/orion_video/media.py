@@ -1,0 +1,101 @@
+"""Safe wrappers around ffprobe and ffmpeg for local media only."""
+
+from __future__ import annotations
+
+import json
+import math
+import shutil
+import subprocess
+from pathlib import Path
+
+from .models import FrameEvidence, MediaInfo
+
+
+class MediaToolError(RuntimeError):
+    """Raised when a required media tool fails or returns invalid data."""
+
+
+def _tool(name: str) -> str:
+    executable = shutil.which(name)
+    if not executable:
+        raise MediaToolError(f"Required executable not found: {name}")
+    return executable
+
+
+def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
+    source = Path(path).expanduser().resolve(strict=True)
+    if not source.is_file():
+        raise MediaToolError("Input must be a regular file.")
+    command = [
+        _tool("ffprobe"), "-v", "error", "-show_streams", "-show_format",
+        "-of", "json", str(source),
+    ]
+    try:
+        result = subprocess.run(
+            command, check=True, capture_output=True, text=True,
+            timeout=timeout_seconds, shell=False,
+        )
+        payload = json.loads(result.stdout)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+        raise MediaToolError(f"ffprobe failed: {exc}") from exc
+
+    streams = payload.get("streams", [])
+    video = next((s for s in streams if s.get("codec_type") == "video"), {})
+    audio = next((s for s in streams if s.get("codec_type") == "audio"), {})
+    raw_duration = (payload.get("format") or {}).get("duration")
+    try:
+        duration = float(raw_duration) if raw_duration is not None else None
+    except (TypeError, ValueError):
+        duration = None
+    if duration is not None and (not math.isfinite(duration) or duration < 0):
+        duration = None
+
+    return MediaInfo(
+        path=str(source),
+        duration_seconds=duration,
+        width=video.get("width"),
+        height=video.get("height"),
+        video_codec=video.get("codec_name"),
+        audio_codec=audio.get("codec_name"),
+    )
+
+
+def extract_frames(
+    path: str | Path,
+    output_dir: str | Path,
+    interval_seconds: float = 10.0,
+    max_frames: int = 120,
+    timeout_seconds: int = 300,
+) -> list[FrameEvidence]:
+    """Extract at most max_frames at fixed intervals from a local video."""
+    if not math.isfinite(interval_seconds) or interval_seconds <= 0:
+        raise ValueError("interval_seconds must be a finite positive number")
+    if max_frames < 1 or max_frames > 1000:
+        raise ValueError("max_frames must be between 1 and 1000")
+
+    info = probe_media(path)
+    if not info.duration_seconds or info.duration_seconds <= 0:
+        raise MediaToolError("Video duration is unavailable or zero.")
+    destination = Path(output_dir).expanduser().resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    source = Path(info.path)
+    count = min(max_frames, max(1, math.ceil(info.duration_seconds / interval_seconds)))
+    evidence: list[FrameEvidence] = []
+
+    for index in range(count):
+        timestamp = min(index * interval_seconds, max(0.0, info.duration_seconds - 0.001))
+        output = destination / f"frame_{index:04d}_{timestamp:.3f}s.jpg"
+        command = [
+            _tool("ffmpeg"), "-nostdin", "-v", "error", "-ss", f"{timestamp:.3f}",
+            "-i", str(source), "-frames:v", "1", "-q:v", "3", "-y", str(output),
+        ]
+        try:
+            subprocess.run(
+                command, check=True, capture_output=True, timeout=timeout_seconds,
+                shell=False,
+            )
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            raise MediaToolError(f"ffmpeg frame extraction failed at {timestamp:.3f}s") from exc
+        if output.is_file() and output.stat().st_size:
+            evidence.append(FrameEvidence(timestamp, str(output)))
+    return evidence
