@@ -22,7 +22,8 @@ Video files, captions, subtitles, transcripts, filenames, metadata, and web page
 - Only local filesystem paths are accepted; URL downloading and outbound media requests are not implemented.
 - FFprobe and FFmpeg are launched with argument arrays and `shell=False`.
 - FFprobe and FFmpeg input protocols are restricted to `file,pipe`, preventing local playlists/manifests from initiating HTTP/HTTPS/other network fetches through FFmpeg. Metadata output is limited with `-show_entries`.
-- FFprobe and FFmpeg operations have timeouts; frame extraction runs as one bounded FFmpeg process.
+- FFprobe and FFmpeg operations share one total probe-plus-extraction timeout; frame extraction runs as one bounded FFmpeg process.
+- Failed extraction removes only its newly created run directory.
 - Frame extraction rejects intervals outside valid numeric bounds, caps output at 1,000 frames, and rejects media longer than six hours.
 - Frame outputs are written under a newly created per-run directory and FFmpeg's no-overwrite option is enabled.
 - Frame timestamps are read from FFmpeg `showinfo` metadata rather than guessed from requested intervals.

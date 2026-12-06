@@ -65,14 +65,14 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - [x] Add local-only Python package and CLI.
 - [x] Add ffprobe metadata inspection.
 - [x] Add bounded frame extraction in one FFmpeg process.
-- [x] Add total operation timeout, six-hour duration ceiling, per-run output directory, and no-overwrite mode.
+- [x] Add a total probe-plus-extraction timeout, six-hour duration ceiling, per-run output directory, and no-overwrite mode.
 - [x] Capture actual frame presentation timestamps from FFmpeg output.
 - [x] Add SRT and common WebVTT parsing, including short timestamps and cue settings.
 - [x] Cap local caption files at 20 MiB.
 - [x] Add unit tests for parser, validation limits, extraction output isolation, and timestamp reporting.
 - [x] Add synthetic media integration test and install FFmpeg in CI.
 - [x] Upgrade CI actions to current Node 24-compatible major versions.
-- [x] Verify latest push and PR CI on commit `c61acf2d70d1f58590266b759fe1473536a151d7`.
+- [x] Verify initial Phase 1 baseline CI on commit `c61acf2d70d1f58590266b759fe1473536a151d7` (historical baseline).
 - [ ] Complete review of all files in PR diff.
 - [ ] Decide whether to mark PR ready for review; do not merge without explicit user approval.
 
@@ -80,6 +80,7 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 
 - Phase 1 baseline: push run `47691962533` and PR run `47691964908` succeeded with 20 tests and Ruff.
 - Phase 2 URL policy verification: commit `a3a35df293faed2585194a2012148eca33c99b4a`, run `47694237123`, 42 passed in 1.26s, Ruff passed.
+- Local media hardening: commit `2d1ee08570803de05debfb22a66dfc9680c66f96`, push run `47695061043` and PR run `47695065435`, 45 passed and Ruff passed.
 - CI debugging lesson (2026-12-06): Ruff `I001` required standard-library imports before `collections.abc`, plus exactly one blank line after the import block in this file. Ruff `FURB188` then required `str.removesuffix('.')` rather than a conditional slice. The exact CI log was used for each correction; no `noqa` suppression was added.
 - Added source URL tests for empty fragments, repeated trailing dots, a single valid DNS root dot, private IPv6 answers, and mixed public IPv4/private IPv6 answers.
 - DNS preflight uses the platform `getaddrinfo`; it currently has no application-enforced hard timeout and may block. This limitation is documented. The validator remains preflight only.
@@ -145,4 +146,5 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Added `file,pipe` input protocol restrictions to both FFprobe and FFmpeg, limited FFprobe output fields, and changed frame extraction to use one total time budget shared by probe and extraction.
 - Failed extraction now removes only the application-created run directory.
 - Added an integration test with a loopback HTTP server and a local HLS manifest; the server must receive zero requests.
-- These changes are not verified until the new commit's GitHub Actions run completes.
+- Verified on commit `2d1ee08570803de05debfb22a66dfc9680c66f96`: 45 tests passed; Ruff passed in both push and PR CI.
+- A first attempt failed because the timestamp regex was accidentally double-escaped; the CI failure exposed it, and the next commit restored the correct regex. The verified build now exercises timestamp extraction in both unit and synthetic-media integration tests.

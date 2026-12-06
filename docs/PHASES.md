@@ -24,6 +24,9 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [x] Cover empty URL fragments, malformed trailing-dot hostnames, valid single root dots, private IPv6, and mixed IPv4/IPv6 DNS answers.
 - [x] Document the lack of an application-enforced timeout around the platform DNS resolver.
 - [x] Verify 42 tests and Ruff on commit `a3a35df` (CI run `47694237123`).
+- [x] Restrict local FFprobe/FFmpeg input protocols to `file,pipe` to block network fetches initiated by local playlists/manifests.
+- [x] Make the frame extraction timeout cover both probing and FFmpeg work; remove failed run directories.
+- [x] Verify 45 tests and Ruff on commit `2d1ee08` (push run `47695061043`, PR run `47695065435`).
 - [x] Record the required egress-boundary design in ADR-008 after reviewing yt-dlp proxy-bypass behavior.
 - [ ] Implement an isolated worker and enforced egress gateway; a yt-dlp proxy option alone is not sufficient.
 - [ ] Validate every connection destination, redirect, extractor request, manifest, and media segment (including DNS-rebinding protection).

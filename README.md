@@ -4,7 +4,7 @@ An independent, evidence-first video analysis system designed to make video cont
 
 ## Project status
 
-**Phase 1 — local deterministic MVP (under review).** The current branch contains a local-only CLI for media probing, bounded frame extraction, and SRT/WebVTT parsing. The upstream `bradautomates/claude-video` project is a technical reference, not a codebase copied wholesale into this repository.
+**Phase 2 — secure source intake (pre-download gate) in progress.** The local CLI supports media probing, bounded frame extraction, and SRT/WebVTT parsing. HTTPS source URL validation exists, but network downloading remains deliberately disabled until a complete egress boundary is implemented and tested. The upstream `bradautomates/claude-video` project is a technical reference, not a codebase copied wholesale into this repository.
 
 ## Goals
 
@@ -45,7 +45,7 @@ An independent, evidence-first video analysis system designed to make video cont
 
 ## Development
 
-The current milestone focuses on deterministic local processing and reproducible tests. URL ingestion, transcription, model calls, and cloud transfer are not implemented. See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Threat Model](docs/THREAT_MODEL.md), [Decisions](docs/DECISIONS.md), and the [Black Box](docs/BLACK_BOX.md).
+The current milestone focuses on deterministic local processing, source URL pre-validation, and reproducible security tests. URL downloading, transcription, model calls, and cloud transfer are not implemented; URL validation alone does not authorize network access. See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Threat Model](docs/THREAT_MODEL.md), [Decisions](docs/DECISIONS.md), and the [Black Box](docs/BLACK_BOX.md).
 
 ## Upstream reference
 
