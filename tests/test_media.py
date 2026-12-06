@@ -27,13 +27,15 @@ def test_reject_invalid_timeout_before_probing(tmp_path, timeout):
     probe.assert_not_called()
 
 
-def test_extraction_uses_fresh_run_directory_and_never_overwrites(tmp_path):
+def test_extraction_uses_one_process_and_fresh_run_directory(tmp_path):
     source = tmp_path / "input.mp4"
     source.touch()
     info = MediaInfo(str(source), 21.0, 640, 480, "h264", None)
 
     def fake_run(command, **kwargs):
-        Path(command[-1]).write_bytes(b"frame")
+        pattern = Path(command[-1])
+        for index in range(3):
+            (pattern.parent / f"frame_{index:04d}.jpg").write_bytes(b"frame")
 
     with (
         patch("orion_video.media.probe_media", return_value=info),
@@ -43,10 +45,12 @@ def test_extraction_uses_fresh_run_directory_and_never_overwrites(tmp_path):
         result = extract_frames(source, tmp_path / "out", interval_seconds=10)
 
     assert len(result) == 3
+    assert [item.timestamp_seconds for item in result] == [0, 10, 20]
     assert len({Path(item.path).parent for item in result}) == 1
     assert Path(result[0].path).parent.name.startswith("orion-run-")
-    assert all(call.kwargs["shell"] is False for call in run.call_args_list)
-    assert all("-n" in call.args[0] for call in run.call_args_list)
+    assert run.call_count == 1
+    assert run.call_args.kwargs["shell"] is False
+    assert "-n" in run.call_args.args[0]
 
 
 def test_rejects_video_over_duration_limit(tmp_path):
