@@ -35,3 +35,12 @@ The reference repository bradautomates/claude-video declares MIT. Reuse is legal
 **Status:** Accepted
 
 Start with documentation and threat boundaries. Add ingestion, media processing, transcription, analysis, and integrations in separately testable phases. No live external actions or hidden uploads.
+
+
+## ADR-007 — Network acquisition requires transport-level SSRF enforcement
+
+**Status:** Accepted
+
+A user-supplied URL validator is necessary but insufficient for safe downloader integration. Extractors may follow redirects and request manifests, segments, and CDN resources whose URLs are derived from remote content. DNS preflight alone is also vulnerable to rebinding/TOCTOU if the transport resolves the hostname again at connection time.
+
+Therefore, the application must not invoke yt-dlp or any network downloader until every outbound connection is constrained at the transport or OS egress boundary. The control must validate the actual destination IP at connection time and revalidate redirects and subsequent requests. Until then, only the offline URL intake validator is available; network download remains disabled.
