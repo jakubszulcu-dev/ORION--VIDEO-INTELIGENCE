@@ -10,8 +10,9 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
 - PR remains draft and unmerged; `main` has not been changed.
-- Latest verified CI commit: `c61acf2d70d1f58590266b759fe1473536a151d7`.
-- Push run `47691962533` and PR run `47691964908` both completed successfully. The suite reported 20 passed; Ruff passed.
+- Latest verified CI commit: `a3a35df293faed2585194a2012148eca33c99b4a`.
+- CI run `47694237123` completed successfully: 42 passed in 1.26s; Ruff passed.
+- Earlier Phase 1 baseline run `47691962533` and PR run `47691964908` passed with 20 tests; these are historical baseline results, not the current test count.
 - CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
 - No API keys, paid services, URL downloading, transcription, model calls, or cloud uploads are configured or implemented.
 
@@ -77,9 +78,11 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 
 ## Test and verification log
 
-- Latest CI commit: `c61acf2d70d1f58590266b759fe1473536a151d7`.
-- Push run `47691962533`: success; 20 passed in 0.27s; Ruff success.
-- PR run `47691964908`: success; 20 passed in 0.32s; Ruff success.
+- Phase 1 baseline: push run `47691962533` and PR run `47691964908` succeeded with 20 tests and Ruff.
+- Phase 2 URL policy verification: commit `a3a35df293faed2585194a2012148eca33c99b4a`, run `47694237123`, 42 passed in 1.26s, Ruff passed.
+- CI debugging lesson (2026-12-06): Ruff `I001` required standard-library imports before `collections.abc`, plus exactly one blank line after the import block in this file. Ruff `FURB188` then required `str.removesuffix('.')` rather than a conditional slice. The exact CI log was used for each correction; no `noqa` suppression was added.
+- Added source URL tests for empty fragments, repeated trailing dots, a single valid DNS root dot, private IPv6 answers, and mixed public IPv4/private IPv6 answers.
+- DNS preflight uses the platform `getaddrinfo`; it currently has no application-enforced hard timeout and may block. This limitation is documented. The validator remains preflight only.
 - The synthetic media integration test executes against an FFmpeg-generated 3-second test clip; CI explicitly installs FFmpeg/FFprobe.
 - Earlier Ruff failures and their causes were fixed: a nested `with` statement, import ordering/extra blank line. The final verified commit is green.
 - No model calls, URL downloads, transcription, or cloud uploads are implemented.

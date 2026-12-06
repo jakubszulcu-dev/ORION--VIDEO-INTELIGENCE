@@ -13,13 +13,15 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [x] Local caption file size ceiling (20 MiB).
 - [x] Unit and synthetic-media integration tests.
 - [x] CI installs FFmpeg/FFprobe and uses Node 24-compatible GitHub Actions.
-- [x] Latest push and PR CI both green: 20 tests passed, Ruff passed.
+- [x] Initial Phase 1 baseline verified: 20 tests passed, Ruff passed (historical baseline; Phase 2 now has the expanded suite).
 - [ ] Complete final security review of PR diff.
 
 ## Phase 2 — Source acquisition
 - [x] Add strict HTTPS entry-URL validation with an exact source-host allowlist.
 - [x] Reject URL credentials, non-default ports, IP-literal hosts, fragments, malformed/oversized URLs, and unsupported hosts.
 - [x] Resolve DNS and reject any non-global A/AAAA answer; fail closed on DNS errors.
+- [x] Cover empty URL fragments, malformed trailing-dot hostnames, valid single root dots, private IPv6, and mixed IPv4/IPv6 DNS answers.
+- [x] Document the lack of an application-enforced timeout around the platform DNS resolver.
 - [ ] Build a network transport that validates every connection destination, redirect, extractor request, manifest, and media segment (including DNS-rebinding protection).
 - [ ] Add optional yt-dlp adapter only after the complete outbound network boundary is verified.
 - [ ] Enforce duration, byte-size, wall-clock, and playlist limits.
