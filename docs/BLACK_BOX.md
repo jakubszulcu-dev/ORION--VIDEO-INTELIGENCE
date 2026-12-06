@@ -202,3 +202,9 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Full PR review found that the URL intake policy rejected leading/trailing whitespace and control characters but did not reject an ordinary space embedded inside a URL.
 - Updated validation to reject all Unicode whitespace plus control characters anywhere in the URL; added regression cases for embedded space and tab.
 - Percent-encoded URL data remains distinct from literal whitespace and is not rejected by this check.
+
+
+## FFprobe metadata-shape hardening — 2026-12-06
+
+- Full review identified that unexpected JSON shapes from FFprobe could raise uncaught attribute errors instead of a typed media error.
+- Added fail-closed validation for the top-level payload, stream list/elements, and format object, with regression cases for malformed structures.

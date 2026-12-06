@@ -219,3 +219,29 @@ def test_probe_rejects_oversized_secondary_video_stream(tmp_path):
         pytest.raises(MediaToolError, match="A video stream exceeds"),
     ):
         probe_media(source)
+
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        [],
+        {"streams": None},
+        {"streams": [None]},
+        {"streams": [], "format": []},
+    ],
+)
+def test_probe_rejects_malformed_metadata_structure(tmp_path, payload):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    with (
+        patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
+        patch(
+            "orion_video.media.subprocess.run",
+            return_value=subprocess.CompletedProcess(
+                [], 0, stdout=json.dumps(payload), stderr=""
+            ),
+        ),
+        pytest.raises(MediaToolError, match="invalid"),
+    ):
+        probe_media(source)

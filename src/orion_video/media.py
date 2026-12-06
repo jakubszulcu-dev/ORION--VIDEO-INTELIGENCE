@@ -62,10 +62,17 @@ def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
         raise MediaToolError(f"ffprobe failed: {exc}") from exc
 
+    if not isinstance(payload, dict):
+        raise MediaToolError("ffprobe returned invalid metadata.")
     streams = payload.get("streams", [])
-    video = next((s for s in streams if s.get("codec_type") == "video"), {})
-    audio = next((s for s in streams if s.get("codec_type") == "audio"), {})
-    raw_duration = (payload.get("format") or {}).get("duration")
+    format_data = payload.get("format")
+    if not isinstance(streams, list) or any(not isinstance(stream, dict) for stream in streams):
+        raise MediaToolError("ffprobe returned invalid stream metadata.")
+    if format_data is not None and not isinstance(format_data, dict):
+        raise MediaToolError("ffprobe returned invalid format metadata.")
+    video = next((stream for stream in streams if stream.get("codec_type") == "video"), {})
+    audio = next((stream for stream in streams if stream.get("codec_type") == "audio"), {})
+    raw_duration = (format_data or {}).get("duration")
     try:
         duration = float(raw_duration) if raw_duration is not None else None
     except (TypeError, ValueError):

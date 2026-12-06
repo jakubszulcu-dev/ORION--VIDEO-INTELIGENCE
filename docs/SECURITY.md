@@ -85,3 +85,4 @@ Before exposing an API: require authentication, authorization, rate limits, requ
 - These checks reduce accidental and adversarial resource use but do not replace OS-level CPU, memory, filesystem, and process isolation.
 - Aggregate extracted-frame bytes and FFprobe stdout are not yet hard-capped; those remain explicit residual risks.
 - The pixel ceiling is checked against every video stream reported by FFprobe, not only the first stream selected for metadata display.
+- FFprobe JSON output structure is validated before stream and format fields are accessed; malformed metadata fails with a typed MediaToolError.
