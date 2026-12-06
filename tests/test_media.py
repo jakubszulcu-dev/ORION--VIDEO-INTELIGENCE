@@ -65,3 +65,20 @@ def test_rejects_video_over_duration_limit(tmp_path):
         pytest.raises(MediaToolError, match="six-hour"),
     ):
         extract_frames(source, tmp_path / "out")
+
+
+def test_rejects_successful_ffmpeg_run_without_timestamped_frames(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    info = MediaInfo(str(source), 3.0, 320, 240, "h264", None)
+
+    with (
+        patch("orion_video.media.probe_media", return_value=info),
+        patch("orion_video.media._tool", return_value="/usr/bin/ffmpeg"),
+        patch(
+            "orion_video.media.subprocess.run",
+            return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""),
+        ),
+        pytest.raises(MediaToolError, match="did not produce"),
+    ):
+        extract_frames(source, tmp_path / "out", interval_seconds=1)
