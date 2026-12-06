@@ -8,18 +8,24 @@ from pathlib import Path
 from .models import CaptionCue
 
 _TIMESTAMP = re.compile(
-    r"(?P<start>\d{2}:\d{2}:\d{2}[,.]\d{3})\s+-->\s+"
-    r"(?P<end>\d{2}:\d{2}:\d{2}[,.]\d{3})"
+    r"(?P<start>(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{3})\s+-->\s+"
+    r"(?P<end>(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{3})"
 )
 
 
 def _seconds(value: str) -> float:
-    hours, minutes, seconds = value.replace(",", ".").split(":")
-    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+    parts = value.replace(",", ".").split(":")
+    if len(parts) == 2:
+        minutes, seconds = parts
+        hours = 0
+    else:
+        hours, minutes, seconds = parts
+        hours = int(hours)
+    return hours * 3600 + int(minutes) * 60 + float(seconds)
 
 
 def parse_caption_text(content: str) -> list[CaptionCue]:
-    """Parse common SRT/WebVTT timestamp blocks; ignore malformed/empty cues."""
+    """Parse common SRT/WebVTT cues, including WebVTT's MM:SS timestamps."""
     cues: list[CaptionCue] = []
     lines = content.replace("\ufeff", "").splitlines()
     index = 0
