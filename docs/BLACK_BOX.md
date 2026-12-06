@@ -9,7 +9,7 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Initial repository contained only `README.md`.
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
-- PR remains draft and unmerged; `main` has not been changed. Current PR snapshot: 90 commits, 20 changed files, 1,664 additions, 1 deletion; no reviews or review comments.
+- PR remains draft and unmerged; `main` has not been changed. PR API snapshot at 23:40 UTC: 90 commits, 20 changed files, 1,664 additions, 1 deletion; no reviews or review comments.
 - Latest verified CI commit: `67bc3e6bdf8b09cb9087718d75c65e26738b63ea`.
 - CI runs `47717551194` (push) and `47717555252` (PR) completed successfully; 57 tests passed and Ruff passed.
 - Audit snapshot before the audit-only commit: the 100 most recent workflow runs contained 42 successes and 58 failures. Those failures are historical intermediate commits; the current head has two successful runs. Do not describe the entire run history as green.
