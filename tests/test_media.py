@@ -1,3 +1,4 @@
+import io
 import json
 import subprocess
 from pathlib import Path
@@ -33,18 +34,34 @@ def test_extraction_uses_one_process_and_fresh_run_directory(tmp_path):
     source.touch()
     info = MediaInfo(str(source), 21.0, 640, 480, "h264", None)
 
-    def fake_run(command, **kwargs):
+    class FakeProcess:
+        returncode = 0
+
+        def __init__(self, command, **kwargs):
+            self.stderr = io.BytesIO(b"pts_time:0 pts_time:10 pts_time:20")
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -15
+
+        def kill(self):
+            self.returncode = -9
+
+    def fake_popen(command, **kwargs):
         pattern = Path(command[-1])
         for index in range(3):
             (pattern.parent / f"frame_{index:04d}.jpg").write_bytes(b"frame")
-        return subprocess.CompletedProcess(
-            command, 0, stdout="", stderr="pts_time:0 pts_time:10 pts_time:20"
-        )
+        return FakeProcess(command, **kwargs)
 
     with (
         patch("orion_video.media.probe_media", return_value=info),
         patch("orion_video.media._tool", return_value="/usr/bin/ffmpeg"),
-        patch("orion_video.media.subprocess.run", side_effect=fake_run) as run,
+        patch("orion_video.media.subprocess.Popen", side_effect=fake_popen) as popen,
     ):
         result = extract_frames(source, tmp_path / "out", interval_seconds=10)
 
@@ -52,12 +69,10 @@ def test_extraction_uses_one_process_and_fresh_run_directory(tmp_path):
     assert [item.timestamp_seconds for item in result] == [0, 10, 20]
     assert len({Path(item.path).parent for item in result}) == 1
     assert Path(result[0].path).parent.name.startswith("orion-run-")
-    assert run.call_count == 1
-    assert run.call_args.kwargs["shell"] is False
-    assert "-n" in run.call_args.args[0]
-    assert run.call_args.args[0][run.call_args.args[0].index("-protocol_whitelist") + 1] == "file"
-    assert run.call_args.kwargs["timeout"] < 300
-
+    assert popen.call_count == 1
+    assert popen.call_args.kwargs["shell"] is False
+    assert "-n" in popen.call_args.args[0]
+    assert popen.call_args.args[0][popen.call_args.args[0].index("-protocol_whitelist") + 1] == "file"
 
 def test_rejects_video_over_duration_limit(tmp_path):
     source = tmp_path / "input.mp4"
@@ -75,17 +90,31 @@ def test_rejects_successful_ffmpeg_run_without_timestamped_frames(tmp_path):
     source.touch()
     info = MediaInfo(str(source), 3.0, 320, 240, "h264", None)
 
+    class FakeProcess:
+        returncode = 0
+
+        def __init__(self, command, **kwargs):
+            self.stderr = io.BytesIO(b"")
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -15
+
+        def kill(self):
+            self.returncode = -9
+
     with (
         patch("orion_video.media.probe_media", return_value=info),
         patch("orion_video.media._tool", return_value="/usr/bin/ffmpeg"),
-        patch(
-            "orion_video.media.subprocess.run",
-            return_value=subprocess.CompletedProcess([], 0, stdout="", stderr=""),
-        ),
+        patch("orion_video.media.subprocess.Popen", side_effect=FakeProcess),
         pytest.raises(MediaToolError, match="did not produce"),
     ):
         extract_frames(source, tmp_path / "out", interval_seconds=1)
-
 
 def test_probe_uses_restricted_protocols_and_limited_metadata(tmp_path):
     source = tmp_path / "input.mp4"
@@ -116,7 +145,7 @@ def test_total_extraction_timeout_includes_probe_time(tmp_path):
     with (
         patch("orion_video.media.time.monotonic", side_effect=[100.0, 106.0]),
         patch("orion_video.media.probe_media", return_value=info) as probe,
-        patch("orion_video.media.subprocess.run") as run,
+        patch("orion_video.media.subprocess.Popen") as run,
         pytest.raises(MediaToolError, match="probing exhausted"),
     ):
         extract_frames(source, tmp_path / "out", timeout_seconds=5)
@@ -134,21 +163,34 @@ def test_failed_extraction_removes_only_its_run_directory(tmp_path):
     user_file.write_text("user data", encoding="utf-8")
     info = MediaInfo(str(source), 21.0, 640, 480, "h264", None)
 
+    class FakeProcess:
+        returncode = 1
+
+        def __init__(self, command, **kwargs):
+            self.stderr = io.BytesIO(b"ffmpeg failed")
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -15
+
+        def kill(self):
+            self.returncode = -9
+
     with (
         patch("orion_video.media.probe_media", return_value=info),
         patch("orion_video.media._tool", return_value="/usr/bin/ffmpeg"),
-        patch(
-            "orion_video.media.subprocess.run",
-            side_effect=subprocess.CalledProcessError(1, ["ffmpeg"]),
-        ),
+        patch("orion_video.media.subprocess.Popen", side_effect=FakeProcess),
         pytest.raises(MediaToolError, match="ffmpeg frame extraction failed"),
     ):
         extract_frames(source, output, interval_seconds=10)
 
     assert user_file.read_text(encoding="utf-8") == "user data"
     assert list(output.glob("orion-run-*")) == []
-
-
 
 def test_probe_rejects_input_file_over_size_limit(tmp_path):
     source = tmp_path / "oversized.mp4"
@@ -249,8 +291,6 @@ def test_probe_rejects_malformed_metadata_structure(tmp_path, payload):
 
 
 def test_frame_output_limit_is_enforced_during_ffmpeg_run(tmp_path):
-    from orion_video.media import MAX_FRAME_OUTPUT_BYTES
-
     source = tmp_path / "input.mp4"
     source.touch()
     info = MediaInfo(str(source), 2.0, 320, 240, "h264", None)
@@ -259,7 +299,6 @@ def test_frame_output_limit_is_enforced_during_ffmpeg_run(tmp_path):
         returncode = 0
 
         def __init__(self, command, **kwargs):
-            import io
             self.stderr = io.BytesIO(b"")
 
         def poll(self):
