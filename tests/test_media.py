@@ -1,4 +1,5 @@
 from pathlib import Path
+import subprocess
 from unittest.mock import patch
 
 import pytest
@@ -35,6 +36,9 @@ def test_extraction_uses_one_process_and_fresh_run_directory(tmp_path):
         pattern = Path(command[-1])
         for index in range(3):
             (pattern.parent / f"frame_{index:04d}.jpg").write_bytes(b"frame")
+        return subprocess.CompletedProcess(
+            command, 0, stdout="", stderr="pts_time:0 pts_time:10 pts_time:20"
+        )
 
     with (
         patch("orion_video.media.probe_media", return_value=info),
