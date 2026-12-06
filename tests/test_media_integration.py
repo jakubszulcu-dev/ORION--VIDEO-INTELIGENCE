@@ -1,10 +1,12 @@
 import shutil
 import subprocess
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
 
-from orion_video.media import extract_frames, probe_media
+from orion_video.media import MediaToolError, extract_frames, probe_media
 
 TOOLS_AVAILABLE = shutil.which("ffmpeg") and shutil.which("ffprobe")
 
@@ -45,3 +47,39 @@ def test_synthetic_video_probe_and_frame_extraction(tmp_path):
     frames = extract_frames(source, tmp_path / "frames", interval_seconds=1, max_frames=5)
     assert [frame.timestamp_seconds for frame in frames] == [0, 1, 2]
     assert all(Path(frame.path).is_file() for frame in frames)
+
+
+@pytest.mark.skipif(not TOOLS_AVAILABLE, reason="FFmpeg and FFprobe are required")
+def test_local_playlist_cannot_trigger_network_fetch(tmp_path):
+    class CountingHandler(BaseHTTPRequestHandler):
+        requests = 0
+
+        def do_GET(self):
+            type(self).requests += 1
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"not a media segment")
+
+        def log_message(self, format, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), CountingHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    manifest = tmp_path / "hostile.m3u8"
+    manifest.write_text(
+        "#EXTM3U\n#EXTINF:1.0,\n"
+        f"http://127.0.0.1:{server.server_port}/segment.ts\n"
+        "#EXT-X-ENDLIST\n",
+        encoding="utf-8",
+    )
+    try:
+        try:
+            probe_media(manifest, timeout_seconds=5)
+        except MediaToolError:
+            pass
+        assert CountingHandler.requests == 0
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)

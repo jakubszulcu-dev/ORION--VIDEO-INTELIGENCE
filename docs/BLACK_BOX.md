@@ -136,3 +136,13 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Added `docs/THREAT_MODEL.md` covering assets, actors, trust boundaries, local media processing, future network acquisition, prompt injection, resource exhaustion, privacy, and verification gates.
 - This is an initial working threat model, not an independent security audit.
 - The downloader release gates explicitly require OS/container-level egress isolation because yt-dlp proxy settings can be overridden per request and no-proxy rules can bypass a configured proxy.
+
+
+## Local media network-boundary hardening — 2026-12-06
+
+- Reviewed FFmpeg's official protocol documentation. FFmpeg supports a `protocol_whitelist` input option; all protocols are allowed by default unless restricted.
+- Identified that a local playlist/manifest (for example HLS) could otherwise cause FFprobe/FFmpeg to fetch remote segment URLs, contradicting the local-only security claim.
+- Added `file,pipe` input protocol restrictions to both FFprobe and FFmpeg, limited FFprobe output fields, and changed frame extraction to use one total time budget shared by probe and extraction.
+- Failed extraction now removes only the application-created run directory.
+- Added an integration test with a loopback HTTP server and a local HLS manifest; the server must receive zero requests.
+- These changes are not verified until the new commit's GitHub Actions run completes.

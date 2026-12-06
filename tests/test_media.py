@@ -1,10 +1,11 @@
+import json
 import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from orion_video.media import MediaToolError, extract_frames
+from orion_video.media import MediaToolError, extract_frames, probe_media
 from orion_video.models import MediaInfo
 
 
@@ -54,6 +55,8 @@ def test_extraction_uses_one_process_and_fresh_run_directory(tmp_path):
     assert run.call_count == 1
     assert run.call_args.kwargs["shell"] is False
     assert "-n" in run.call_args.args[0]
+    assert run.call_args.args[0][run.call_args.args[0].index("-protocol_whitelist") + 1] == "file,pipe"
+    assert run.call_args.kwargs["timeout"] < 300
 
 
 def test_rejects_video_over_duration_limit(tmp_path):
@@ -82,3 +85,41 @@ def test_rejects_successful_ffmpeg_run_without_timestamped_frames(tmp_path):
         pytest.raises(MediaToolError, match="did not produce"),
     ):
         extract_frames(source, tmp_path / "out", interval_seconds=1)
+
+
+def test_probe_uses_restricted_protocols_and_limited_metadata(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    payload = {"streams": [], "format": {"duration": "12.5"}}
+    with (
+        patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
+        patch(
+            "orion_video.media.subprocess.run",
+            return_value=subprocess.CompletedProcess(
+                [], 0, stdout=json.dumps(payload), stderr=""
+            ),
+        ) as run,
+    ):
+        result = probe_media(source)
+
+    command = run.call_args.args[0]
+    assert command[command.index("-protocol_whitelist") + 1] == "file,pipe"
+    assert "-show_entries" in command
+    assert result.duration_seconds == 12.5
+
+
+def test_total_extraction_timeout_includes_probe_time(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    info = MediaInfo(str(source), 21.0, 640, 480, "h264", None)
+
+    with (
+        patch("orion_video.media.time.monotonic", side_effect=[100.0, 106.0]),
+        patch("orion_video.media.probe_media", return_value=info) as probe,
+        patch("orion_video.media.subprocess.run") as run,
+        pytest.raises(MediaToolError, match="probing exhausted"),
+    ):
+        extract_frames(source, tmp_path / "out", timeout_seconds=5)
+
+    probe.assert_called_once_with(source, timeout_seconds=5)
+    run.assert_not_called()

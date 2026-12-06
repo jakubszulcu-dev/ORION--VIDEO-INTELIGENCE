@@ -21,6 +21,7 @@ Video files, captions, subtitles, transcripts, filenames, metadata, and web page
 
 - Only local filesystem paths are accepted; URL downloading and outbound media requests are not implemented.
 - FFprobe and FFmpeg are launched with argument arrays and `shell=False`.
+- FFprobe and FFmpeg input protocols are restricted to `file,pipe`, preventing local playlists/manifests from initiating HTTP/HTTPS/other network fetches through FFmpeg. Metadata output is limited with `-show_entries`.
 - FFprobe and FFmpeg operations have timeouts; frame extraction runs as one bounded FFmpeg process.
 - Frame extraction rejects intervals outside valid numeric bounds, caps output at 1,000 frames, and rejects media longer than six hours.
 - Frame outputs are written under a newly created per-run directory and FFmpeg's no-overwrite option is enabled.
@@ -31,7 +32,7 @@ Video files, captions, subtitles, transcripts, filenames, metadata, and web page
 
 ## Residual risks
 
-- FFmpeg is a complex parser for untrusted media. The current CLI does not sandbox FFmpeg at the OS/container level. For hostile media, use a dedicated isolated process/container with CPU, memory, filesystem, and network restrictions.
+- FFmpeg is a complex parser for untrusted media. Protocol restrictions prevent network protocols but do not sandbox filesystem access or native parser vulnerabilities. The current CLI does not sandbox FFmpeg at the OS/container level. For hostile media, use a dedicated isolated process/container with CPU, memory, filesystem, and network restrictions.
 - The test corpus is synthetic and small. Real-world codec, variable-frame-rate, malformed-container, and unusual-stream testing remains necessary.
 - The current CLI is not a network service and has no authentication/API surface. Reassess authentication, authorization, rate limits, and SSRF before adding a service or URL ingestion.
 
@@ -58,6 +59,7 @@ Before exposing an API: require authentication, authorization, rate limits, requ
 - DNS is resolved before acceptance; every returned A/AAAA address must be globally routable. A mixed public/private DNS answer is rejected.
 - DNS failures and empty DNS answers fail closed.
 - The current system resolver call has no application-enforced hard timeout; platform DNS resolution may block. This preflight must not be used as a network enforcement boundary.
+- FFmpeg's `protocol_whitelist` is set to `file,pipe` for local inputs; this is a protocol-level defense, not a filesystem sandbox.
 - The URL validator is deliberately **not** described as complete SSRF protection. It validates only the user-supplied entry URL. It does not control redirects, extractor-generated requests, manifest URLs, CDN hosts, or media segment requests.
 - Do not connect this validator to a downloader until the complete outbound network path enforces destination policy at connection time, including redirects and every subsequent request. DNS validation followed by a separate hostname resolution is vulnerable to rebinding/TOCTOU.
 - yt-dlp remains optional and is not yet invoked by the application. No URL download is currently possible through the ORION CLI.

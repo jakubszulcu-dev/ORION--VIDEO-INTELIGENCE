@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from .models import FrameEvidence, MediaInfo
@@ -18,6 +19,7 @@ class MediaToolError(RuntimeError):
 
 
 MAX_EXTRACTION_DURATION_SECONDS = 6 * 60 * 60
+LOCAL_INPUT_PROTOCOLS = "file,pipe"
 
 
 def _tool(name: str) -> str:
@@ -38,7 +40,9 @@ def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
     if not source.is_file():
         raise MediaToolError("Input must be a regular file.")
     command = [
-        _tool("ffprobe"), "-v", "error", "-show_streams", "-show_format",
+        _tool("ffprobe"), "-v", "error",
+        "-protocol_whitelist", LOCAL_INPUT_PROTOCOLS,
+        "-show_entries", "format=duration:stream=codec_type,width,height,codec_name",
         "-of", "json", str(source),
     ]
     try:
@@ -85,7 +89,8 @@ def extract_frames(
         raise ValueError("max_frames must be between 1 and 1000")
     _validate_timeout(timeout_seconds)
 
-    info = probe_media(path)
+    deadline = time.monotonic() + timeout_seconds
+    info = probe_media(path, timeout_seconds=timeout_seconds)
     if not info.duration_seconds or info.duration_seconds <= 0:
         raise MediaToolError("Video duration is unavailable or zero.")
     if info.duration_seconds > MAX_EXTRACTION_DURATION_SECONDS:
@@ -100,29 +105,37 @@ def extract_frames(
     pattern = run_dir / "frame_%04d.jpg"
     command = [
         _tool("ffmpeg"), "-nostdin", "-hide_banner", "-nostats", "-v", "info",
+        "-protocol_whitelist", LOCAL_INPUT_PROTOCOLS,
         "-i", str(source), "-vf", f"fps={1.0 / interval_seconds:.9f},showinfo",
         "-frames:v", str(count),
         "-start_number", "0", "-q:v", "3", "-n", str(pattern),
     ]
+    completed = False
     try:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise MediaToolError("Media probing exhausted the total frame extraction time limit.")
         result = subprocess.run(
             command, check=True, capture_output=True, text=True,
-            timeout=timeout_seconds, shell=False,
+            timeout=remaining, shell=False,
         )
+        timestamps = [
+            float(value)
+            for value in re.findall(r"pts_time:(-?\\d+(?:\\.\\d+)?)", result.stderr)
+        ]
+        evidence: list[FrameEvidence] = []
+        for index, timestamp in enumerate(timestamps[:count]):
+            output = run_dir / f"frame_{index:04d}.jpg"
+            if output.is_file() and output.stat().st_size:
+                evidence.append(FrameEvidence(timestamp, str(output)))
+        if len(evidence) != len(timestamps[:count]):
+            raise MediaToolError("FFmpeg frame files and timestamp metadata do not match.")
+        if not evidence:
+            raise MediaToolError("FFmpeg did not produce any timestamped frames.")
+        completed = True
+        return evidence
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         raise MediaToolError("ffmpeg frame extraction failed or exceeded its time limit") from exc
-
-    timestamps = [
-        float(value)
-        for value in re.findall(r"pts_time:(-?\d+(?:\.\d+)?)", result.stderr)
-    ]
-    evidence: list[FrameEvidence] = []
-    for index, timestamp in enumerate(timestamps[:count]):
-        output = run_dir / f"frame_{index:04d}.jpg"
-        if output.is_file() and output.stat().st_size:
-            evidence.append(FrameEvidence(timestamp, str(output)))
-    if len(evidence) != len(timestamps[:count]):
-        raise MediaToolError("FFmpeg frame files and timestamp metadata do not match.")
-    if not evidence:
-        raise MediaToolError("FFmpeg did not produce any timestamped frames.")
-    return evidence
+    finally:
+        if not completed:
+            shutil.rmtree(run_dir, ignore_errors=True)

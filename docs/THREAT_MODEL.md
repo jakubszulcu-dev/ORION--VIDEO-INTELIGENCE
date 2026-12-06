@@ -67,6 +67,6 @@ Do not enable the downloader until all of these are true:
 ## Residual risks
 
 - The platform DNS resolver used by the current preflight function has no application-enforced hard timeout and may block.
-- The current FFmpeg execution is not isolated at the OS/container level.
+- FFmpeg/FFprobe are restricted to local `file,pipe` input protocols, but their filesystem access and native parser attack surface are not isolated at the OS/container level.
 - The synthetic media test corpus is small and does not establish safety against all malformed or adversarial media.
 - The planned egress gateway and worker isolation are design requirements only; neither exists yet.
