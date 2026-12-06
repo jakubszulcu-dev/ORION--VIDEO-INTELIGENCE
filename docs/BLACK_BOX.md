@@ -177,3 +177,4 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Added regression tests for oversized input, invalid/oversized dimensions, and the accepted pixel boundary.
 - These checks do not constitute OS/container isolation. Aggregate frame-output bytes and FFprobe stdout capture remain unbounded; do not describe resource exhaustion as fully mitigated.
 - URL downloading remains disabled pending the isolated worker and enforced egress gateway.
+- Follow-up stream-selection review found that checking only the first FFprobe video stream could miss a larger secondary stream selected by FFmpeg. Updated admission checks to validate every video stream and fail closed on missing/invalid dimensions; added a regression test for an oversized secondary stream.

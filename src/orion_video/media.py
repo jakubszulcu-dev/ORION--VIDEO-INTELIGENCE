@@ -73,18 +73,20 @@ def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
     if duration is not None and (not math.isfinite(duration) or duration < 0):
         duration = None
 
-    width = video.get("width")
-    height = video.get("height")
-    if width is not None and height is not None:
+    video_streams = [stream for stream in streams if stream.get("codec_type") == "video"]
+    for stream in video_streams:
         try:
-            width = int(width)
-            height = int(height)
-        except (TypeError, ValueError) as exc:
-            raise MediaToolError("Video dimensions are invalid.") from exc
-        if width <= 0 or height <= 0:
+            stream_width = int(stream["width"])
+            stream_height = int(stream["height"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise MediaToolError("Video stream dimensions are missing or invalid.") from exc
+        if stream_width <= 0 or stream_height <= 0:
             raise MediaToolError("Video dimensions must be positive.")
-        if width * height > MAX_FRAME_PIXELS:
-            raise MediaToolError("Video exceeds the 33,177,600-pixel processing limit.")
+        if stream_width * stream_height > MAX_FRAME_PIXELS:
+            raise MediaToolError("A video stream exceeds the 33,177,600-pixel processing limit.")
+
+    width = int(video["width"]) if video else None
+    height = int(video["height"]) if video else None
 
     return MediaInfo(
         path=str(source),

@@ -84,3 +84,4 @@ Before exposing an API: require authentication, authorization, rate limits, requ
 - Video streams with invalid/non-positive dimensions or more than 33,177,600 decoded pixels per frame are rejected.
 - These checks reduce accidental and adversarial resource use but do not replace OS-level CPU, memory, filesystem, and process isolation.
 - Aggregate extracted-frame bytes and FFprobe stdout are not yet hard-capped; those remain explicit residual risks.
+- The pixel ceiling is checked against every video stream reported by FFprobe, not only the first stream selected for metadata display.

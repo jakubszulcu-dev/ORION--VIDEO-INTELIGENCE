@@ -77,3 +77,4 @@ Do not enable the downloader until all of these are true:
 - The local media preflight now rejects source files larger than 2 GiB before invoking FFprobe.
 - It rejects invalid/non-positive video dimensions and streams exceeding 33,177,600 pixels per frame.
 - These are application-level admission checks, not a sandbox. Aggregate frame-output bytes and FFprobe stdout capture remain unbounded and are tracked as residual resource-exhaustion risks.
+- Follow-up review confirmed that FFmpeg may select a video stream other than the first stream. The pixel ceiling is therefore enforced against every reported video stream; a missing/invalid dimension fails closed.

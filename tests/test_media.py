@@ -196,3 +196,26 @@ def test_probe_accepts_video_at_pixel_limit(tmp_path):
         result = probe_media(source)
     assert result.width == 7680
     assert result.height == 4320
+
+
+
+def test_probe_rejects_oversized_secondary_video_stream(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    payload = {
+        "streams": [
+            {"codec_type": "video", "width": 1280, "height": 720},
+            {"codec_type": "video", "width": 7681, "height": 4320},
+        ]
+    }
+    with (
+        patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
+        patch(
+            "orion_video.media.subprocess.run",
+            return_value=subprocess.CompletedProcess(
+                [], 0, stdout=json.dumps(payload), stderr=""
+            ),
+        ),
+        pytest.raises(MediaToolError, match="A video stream exceeds"),
+    ):
+        probe_media(source)
