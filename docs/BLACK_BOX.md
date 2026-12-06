@@ -39,7 +39,7 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 
 ### Phase 0 — Foundation
 
-**Status:** Documentation scaffold committed; review gate remains open
+**Status:** Local MVP scaffold committed; CI verification pending
 
 - [x] Confirm exact private repository and connector access.
 - [x] Inspect initial repository state.
@@ -47,11 +47,13 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - [x] Inspect upstream license and architecture overview.
 - [x] Commit foundation documents.
 - [x] Verify branch reference, README, and Black Box file through GitHub connector.
-- [ ] Review foundation documents and establish next implementation phase.
+- [x] Review foundation documents and establish next implementation phase.
+- [x] Add local-only Python package, CLI, media probe, bounded frame extraction, caption parser, tests, and CI workflow.
+- [ ] Verify CI results and conduct a focused code/security review.
 
 ## Test and verification log
 
-No automated tests exist yet. Documentation-only phase; no runtime behavior has been implemented or verified.
+Unit tests and CI workflow have been added. Tests have not yet been executed in this session; wait for GitHub Actions before claiming a pass. No model calls, URL downloads, transcription, or cloud uploads are implemented.
 
 ## Handoff rules
 
