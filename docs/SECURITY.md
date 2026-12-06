@@ -57,6 +57,7 @@ Before exposing an API: require authentication, authorization, rate limits, requ
 - IP-literal hosts, unsupported hosts, URL fragments, malformed URLs, oversized URLs, and control/whitespace characters are rejected.
 - DNS is resolved before acceptance; every returned A/AAAA address must be globally routable. A mixed public/private DNS answer is rejected.
 - DNS failures and empty DNS answers fail closed.
+- The current system resolver call has no application-enforced hard timeout; platform DNS resolution may block. This preflight must not be used as a network enforcement boundary.
 - The URL validator is deliberately **not** described as complete SSRF protection. It validates only the user-supplied entry URL. It does not control redirects, extractor-generated requests, manifest URLs, CDN hosts, or media segment requests.
 - Do not connect this validator to a downloader until the complete outbound network path enforces destination policy at connection time, including redirects and every subsequent request. DNS validation followed by a separate hostname resolution is vulnerable to rebinding/TOCTOU.
 - yt-dlp remains optional and is not yet invoked by the application. No URL download is currently possible through the ORION CLI.
