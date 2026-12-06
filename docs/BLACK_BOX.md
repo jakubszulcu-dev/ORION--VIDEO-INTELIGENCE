@@ -168,3 +168,12 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Added a regression test that verifies failed frame extraction removes only its run-specific directory and preserves a user file in the selected output directory. Verified in the final 46-test CI run.
 - Final audit-test verification: commit `859de84222f76131f9018e62c98bbc60c3cd6f8a`, push run `47708932763`, PR run `47708941619`; both completed successfully with 46 tests and Ruff.
 - This audit is a focused code/configuration review, not a formal penetration test or independent third-party security certification.
+
+
+## Resource-ceiling hardening — 2026-12-06
+
+- Added a 2 GiB local input-file admission ceiling checked before FFprobe starts.
+- Added validation for positive video dimensions and a maximum of 33,177,600 pixels per frame (up to 7680×4320).
+- Added regression tests for oversized input, invalid/oversized dimensions, and the accepted pixel boundary.
+- These checks do not constitute OS/container isolation. Aggregate frame-output bytes and FFprobe stdout capture remain unbounded; do not describe resource exhaustion as fully mitigated.
+- URL downloading remains disabled pending the isolated worker and enforced egress gateway.

@@ -76,3 +76,11 @@ Before exposing an API: require authentication, authorization, rate limits, requ
 - Do not provide cookies, account credentials, user configuration, plugin directories, remote components, or file-URL access to the downloader.
 - Add integration tests for direct-egress denial, proxy bypass attempts, private/link-local/reserved IPv4 and IPv6 destinations, redirect-to-private targets, manifest/segment targets, and DNS-rebinding resistance.
 - This is a design requirement only. No downloader or network acquisition is enabled in the current CLI.
+
+
+## Resource ceilings added
+
+- Local input files larger than 2 GiB are rejected before FFprobe starts.
+- Video streams with invalid/non-positive dimensions or more than 33,177,600 decoded pixels per frame are rejected.
+- These checks reduce accidental and adversarial resource use but do not replace OS-level CPU, memory, filesystem, and process isolation.
+- Aggregate extracted-frame bytes and FFprobe stdout are not yet hard-capped; those remain explicit residual risks.

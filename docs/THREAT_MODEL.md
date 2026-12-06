@@ -70,3 +70,10 @@ Do not enable the downloader until all of these are true:
 - FFmpeg/FFprobe are restricted to the local `file` input protocol, which blocks network protocols but still permits local file references from some playlist/container formats. Their filesystem access and native parser attack surface are not isolated at the OS/container level.
 - The synthetic media test corpus is small and does not establish safety against all malformed or adversarial media.
 - The planned egress gateway and worker isolation are design requirements only; neither exists yet.
+
+
+## Resource-ceiling update — 2026-12-06
+
+- The local media preflight now rejects source files larger than 2 GiB before invoking FFprobe.
+- It rejects invalid/non-positive video dimensions and streams exceeding 33,177,600 pixels per frame.
+- These are application-level admission checks, not a sandbox. Aggregate frame-output bytes and FFprobe stdout capture remain unbounded and are tracked as residual resource-exhaustion risks.

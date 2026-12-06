@@ -147,3 +147,52 @@ def test_failed_extraction_removes_only_its_run_directory(tmp_path):
 
     assert user_file.read_text(encoding="utf-8") == "user data"
     assert list(output.glob("orion-run-*")) == []
+
+
+
+def test_probe_rejects_input_file_over_size_limit(tmp_path):
+    source = tmp_path / "oversized.mp4"
+    source.write_bytes(b"x")
+    with (
+        patch("orion_video.media.MAX_INPUT_FILE_BYTES", 0),
+        patch("orion_video.media._tool") as tool,
+        pytest.raises(MediaToolError, match="2 GiB"),
+    ):
+        probe_media(source)
+    tool.assert_not_called()
+
+
+@pytest.mark.parametrize("width,height", [(7681, 4320), (100000, 100000), (0, 100)])
+def test_probe_rejects_oversized_or_invalid_video_dimensions(tmp_path, width, height):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    payload = {"streams": [{"codec_type": "video", "width": width, "height": height}]}
+    with (
+        patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
+        patch(
+            "orion_video.media.subprocess.run",
+            return_value=subprocess.CompletedProcess(
+                [], 0, stdout=json.dumps(payload), stderr=""
+            ),
+        ),
+        pytest.raises(MediaToolError),
+    ):
+        probe_media(source)
+
+
+def test_probe_accepts_video_at_pixel_limit(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    payload = {"streams": [{"codec_type": "video", "width": 7680, "height": 4320}]}
+    with (
+        patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
+        patch(
+            "orion_video.media.subprocess.run",
+            return_value=subprocess.CompletedProcess(
+                [], 0, stdout=json.dumps(payload), stderr=""
+            ),
+        ),
+    ):
+        result = probe_media(source)
+    assert result.width == 7680
+    assert result.height == 4320

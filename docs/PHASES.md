@@ -31,7 +31,8 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [ ] Implement an isolated worker and enforced egress gateway; a yt-dlp proxy option alone is not sufficient.
 - [ ] Validate every connection destination, redirect, extractor request, manifest, and media segment (including DNS-rebinding protection).
 - [ ] Add optional yt-dlp adapter only after the complete outbound network boundary is verified.
-- [ ] Enforce duration, byte-size, wall-clock, and playlist limits.
+- [x] Enforce a 2 GiB local input-file ceiling and a 33,177,600-pixel per-frame ceiling for local media.
+- [ ] Enforce aggregate extracted-frame byte limits, bounded FFprobe output, and downloader duration/byte-size/wall-clock/playlist limits.
 - [ ] Prefer native captions and preserve source attribution.
 - [ ] Document supported sources and legal/platform restrictions.
 

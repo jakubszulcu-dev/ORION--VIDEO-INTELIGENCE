@@ -19,6 +19,8 @@ class MediaToolError(RuntimeError):
 
 
 MAX_EXTRACTION_DURATION_SECONDS = 6 * 60 * 60
+MAX_INPUT_FILE_BYTES = 2 * 1024 * 1024 * 1024
+MAX_FRAME_PIXELS = 33_177_600
 LOCAL_INPUT_PROTOCOLS = "file"
 
 
@@ -39,6 +41,12 @@ def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
     source = Path(path).expanduser().resolve(strict=True)
     if not source.is_file():
         raise MediaToolError("Input must be a regular file.")
+    try:
+        input_size = source.stat().st_size
+    except OSError as exc:
+        raise MediaToolError("Input file metadata could not be read.") from exc
+    if input_size > MAX_INPUT_FILE_BYTES:
+        raise MediaToolError("Input file exceeds the 2 GiB processing limit.")
     command = [
         _tool("ffprobe"), "-v", "error",
         "-protocol_whitelist", LOCAL_INPUT_PROTOCOLS,
@@ -65,11 +73,24 @@ def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
     if duration is not None and (not math.isfinite(duration) or duration < 0):
         duration = None
 
+    width = video.get("width")
+    height = video.get("height")
+    if width is not None and height is not None:
+        try:
+            width = int(width)
+            height = int(height)
+        except (TypeError, ValueError) as exc:
+            raise MediaToolError("Video dimensions are invalid.") from exc
+        if width <= 0 or height <= 0:
+            raise MediaToolError("Video dimensions must be positive.")
+        if width * height > MAX_FRAME_PIXELS:
+            raise MediaToolError("Video exceeds the 33,177,600-pixel processing limit.")
+
     return MediaInfo(
         path=str(source),
         duration_seconds=duration,
-        width=video.get("width"),
-        height=video.get("height"),
+        width=width,
+        height=height,
         video_codec=video.get("codec_name"),
         audio_codec=audio.get("codec_name"),
     )
