@@ -35,6 +35,7 @@ Video files, captions, subtitles, transcripts, filenames, metadata, and web page
 
 - FFmpeg is a complex parser for untrusted media. Protocol restrictions prevent network protocols but do not sandbox filesystem access or native parser vulnerabilities. The current CLI does not sandbox FFmpeg at the OS/container level. For hostile media, use a dedicated isolated process/container with CPU, memory, filesystem, and network restrictions.
 - The test corpus is synthetic and small. Real-world codec, variable-frame-rate, malformed-container, and unusual-stream testing remains necessary.
+- There is no hard input-file byte ceiling, decoded-pixel ceiling, aggregate extracted-frame byte ceiling, or bounded FFprobe stdout capture yet. A large or adversarial local media file can still consume substantial memory, CPU, or disk despite the duration, frame-count, and timeout limits.
 - The current CLI is not a network service and has no authentication/API surface. Reassess authentication, authorization, rate limits, and SSRF before adding a service or URL ingestion.
 
 ## Privacy defaults

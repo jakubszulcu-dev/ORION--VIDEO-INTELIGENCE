@@ -4,7 +4,7 @@ An independent, evidence-first video analysis system designed to make video cont
 
 ## Project status
 
-**Phase 2 — secure source intake (pre-download gate) in progress.** The local CLI supports media probing, bounded frame extraction, and SRT/WebVTT parsing. HTTPS source URL validation exists, but network downloading remains deliberately disabled until a complete egress boundary is implemented and tested. The upstream `bradautomates/claude-video` project is a technical reference, not a codebase copied wholesale into this repository.
+**Phase 2 — secure source intake (pre-download gate) in progress.** The local CLI supports media probing, bounded frame extraction, and SRT/WebVTT parsing. A standalone HTTPS source-URL preflight validator exists, but it is not exposed as a CLI command and does not download anything. Network downloading remains deliberately disabled until a complete egress boundary is implemented and tested. The upstream `bradautomates/claude-video` project is a technical reference, not a codebase copied wholesale into this repository.
 
 ## Goals
 

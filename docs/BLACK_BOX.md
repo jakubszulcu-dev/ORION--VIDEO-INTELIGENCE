@@ -10,8 +10,9 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
 - PR remains draft and unmerged; `main` has not been changed.
-- Latest verified CI commit: `d942a8ee377345970e756c3021bb59d4e051f556`.
-- CI runs `47694583248` (push) and `47694579111` (PR) completed successfully; 42 tests passed and Ruff passed.
+- Latest verified CI commit before this audit: `f210ae0e6a5687fabbbf30d4fe6348f6cc0c1012`.
+- CI runs `47695412217` (push) and `47695417746` (PR) completed successfully; 45 tests passed and Ruff passed.
+- Audit snapshot: the 100 most recent workflow runs contained 42 successes and 58 failures. Those failures are historical intermediate commits; the current head has two successful runs. Do not describe the entire run history as green.
 - Earlier Phase 1 baseline run `47691962533` and PR run `47691964908` passed with 20 tests; these are historical baseline results, not the current test count.
 - CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
 - No API keys, paid services, URL downloading, transcription, model calls, or cloud uploads are configured or implemented.
@@ -152,3 +153,16 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 
 - Tightened the local FFmpeg input protocol allowlist from `file,pipe` to `file`; the CLI only accepts filesystem paths and does not need pipe input. The filesystem sandbox remains a separate required control because local file references are still possible.
 - Final protocol-only change verified on commit `4322d62`; push and PR CI both passed with 45 tests and Ruff.
+
+
+## Independent audit — 2026-12-06
+
+- Verified the exact PR head and branch head are both `f210ae0e6a5687fabbbf30d4fe6348f6cc0c1012`; `main` remains at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
+- PR #1 is open, draft, unmerged, and has no submitted reviews or review comments. It contains 82 commits and changes 20 files (1,426 additions, 1 deletion).
+- The latest push and PR CI runs both pass: 45 tests and Ruff. CI currently runs pytest and Ruff only; it does not run type checking, coverage thresholds, dependency vulnerability scanning, SAST, a hostile-media corpus, or OS sandbox tests.
+- The source URL policy is a standalone preflight module. It is not wired into a CLI command and cannot download URLs.
+- The local FFmpeg protocol allowlist is `file`, not `file,pipe`. `file` blocks network protocols but does not sandbox local filesystem access.
+- Audit found a stale `file,pipe` statement in the Phase 2 checklist and an outdated "latest verified CI" header; both are corrected in this change.
+- Audit identified missing hard ceilings for input file bytes, decoded pixel dimensions, aggregate extracted-frame bytes, and FFprobe stdout capture. These remain open resource-exhaustion risks.
+- Added a regression test that verifies failed frame extraction removes only its run-specific directory and preserves a user file in the selected output directory.
+- This audit is a focused code/configuration review, not a formal penetration test or independent third-party security certification.

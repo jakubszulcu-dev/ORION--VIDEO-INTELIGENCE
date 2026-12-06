@@ -123,3 +123,27 @@ def test_total_extraction_timeout_includes_probe_time(tmp_path):
 
     probe.assert_called_once_with(source, timeout_seconds=5)
     run.assert_not_called()
+
+
+def test_failed_extraction_removes_only_its_run_directory(tmp_path):
+    source = tmp_path / "input.mp4"
+    source.touch()
+    output = tmp_path / "out"
+    output.mkdir()
+    user_file = output / "keep.txt"
+    user_file.write_text("user data", encoding="utf-8")
+    info = MediaInfo(str(source), 21.0, 640, 480, "h264", None)
+
+    with (
+        patch("orion_video.media.probe_media", return_value=info),
+        patch("orion_video.media._tool", return_value="/usr/bin/ffmpeg"),
+        patch(
+            "orion_video.media.subprocess.run",
+            side_effect=subprocess.CalledProcessError(1, ["ffmpeg"]),
+        ),
+        pytest.raises(MediaToolError, match="ffmpeg frame extraction failed"),
+    ):
+        extract_frames(source, output, interval_seconds=10)
+
+    assert user_file.read_text(encoding="utf-8") == "user data"
+    assert list(output.glob("orion-run-*")) == []
