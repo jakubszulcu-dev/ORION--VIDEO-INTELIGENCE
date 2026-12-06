@@ -7,7 +7,7 @@ Separate deterministic media processing from probabilistic model interpretation.
 ## Logical components
 
 - **CLI/API boundary:** accepts a source and analysis request; validates inputs and limits.
-- **Source adapters:** handle local files and supported public URLs independently.
+- **Source adapters:** handle local files and supported public URLs independently. URL entry validation is separate from network acquisition; downloader adapters remain disabled until transport-level SSRF enforcement covers every outbound request.
 - **Media probe:** obtains duration, streams, codecs, and dimensions using FFprobe.
 - **Caption adapter:** retrieves native captions when available and permitted.
 - **Frame extractor:** samples frames with explicit timestamps, size limits, and a configurable budget.
@@ -19,7 +19,7 @@ Separate deterministic media processing from probabilistic model interpretation.
 
 ## Initial execution model
 
-Phase 0 is documentation only. Later phases should implement an offline/local path first, with cloud providers disabled unless the user explicitly configures and selects one. A ChatGPT integration should be a separate authenticated tool/service boundary, not a claim that ChatGPT itself can run arbitrary shell commands.
+Phase 0 was documentation only. The current CLI supports offline/local processing and strict entry-URL validation. Network acquisition remains disabled until transport-level SSRF enforcement covers redirects, extractor requests, manifests, CDN URLs, and media segments. Cloud providers remain disabled unless the user explicitly configures and selects one. A ChatGPT integration should be a separate authenticated tool/service boundary, not a claim that ChatGPT itself can run arbitrary shell commands.
 
 ## Data flow
 
