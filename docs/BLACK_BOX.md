@@ -80,7 +80,7 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 
 - Phase 1 baseline: push run `47691962533` and PR run `47691964908` succeeded with 20 tests and Ruff.
 - Phase 2 URL policy verification: commit `a3a35df293faed2585194a2012148eca33c99b4a`, run `47694237123`, 42 passed in 1.26s, Ruff passed.
-- Local media hardening: commit `2d1ee08570803de05debfb22a66dfc9680c66f96`, push run `47695061043` and PR run `47695065435`, 45 passed and Ruff passed.
+- Local media hardening: final commit `4322d62947a235f8f286d1b7f44058a11491afce`, push run `47695271145` and PR run `47695276411`, 45 passed and Ruff passed.
 - CI debugging lesson (2026-12-06): Ruff `I001` required standard-library imports before `collections.abc`, plus exactly one blank line after the import block in this file. Ruff `FURB188` then required `str.removesuffix('.')` rather than a conditional slice. The exact CI log was used for each correction; no `noqa` suppression was added.
 - Added source URL tests for empty fragments, repeated trailing dots, a single valid DNS root dot, private IPv6 answers, and mixed public IPv4/private IPv6 answers.
 - DNS preflight uses the platform `getaddrinfo`; it currently has no application-enforced hard timeout and may block. This limitation is documented. The validator remains preflight only.
@@ -151,3 +151,4 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 
 
 - Tightened the local FFmpeg input protocol allowlist from `file,pipe` to `file`; the CLI only accepts filesystem paths and does not need pipe input. The filesystem sandbox remains a separate required control because local file references are still possible.
+- Final protocol-only change verified on commit `4322d62`; push and PR CI both passed with 45 tests and Ruff.
