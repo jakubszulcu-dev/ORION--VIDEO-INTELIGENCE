@@ -7,6 +7,8 @@ from pathlib import Path
 
 from .models import CaptionCue
 
+MAX_CAPTION_FILE_BYTES = 20 * 1024 * 1024
+
 _TIMESTAMP = re.compile(
     r"(?P<start>(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{3})\s+-->\s+"
     r"(?P<end>(?:\d{2,}:)?\d{2}:\d{2}[,.]\d{3})"
@@ -49,4 +51,7 @@ def parse_caption_text(content: str) -> list[CaptionCue]:
 
 
 def parse_caption_file(path: str | Path) -> list[CaptionCue]:
-    return parse_caption_text(Path(path).read_text(encoding="utf-8-sig"))
+    caption_path = Path(path)
+    if caption_path.stat().st_size > MAX_CAPTION_FILE_BYTES:
+        raise ValueError("Caption file exceeds the 20 MiB size limit.")
+    return parse_caption_text(caption_path.read_text(encoding="utf-8-sig"))
