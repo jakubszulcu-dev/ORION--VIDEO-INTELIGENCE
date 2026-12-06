@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 import subprocess
 import tempfile
@@ -98,21 +99,28 @@ def extract_frames(
     count = min(max_frames, max(1, math.ceil(info.duration_seconds / interval_seconds)))
     pattern = run_dir / "frame_%04d.jpg"
     command = [
-        _tool("ffmpeg"), "-nostdin", "-v", "error", "-i", str(source),
-        "-vf", f"fps=1/{interval_seconds:.9f}", "-frames:v", str(count),
+        _tool("ffmpeg"), "-nostdin", "-hide_banner", "-nostats", "-v", "info",
+        "-i", str(source), "-vf", f"fps={1.0 / interval_seconds:.9f},showinfo",
+        "-frames:v", str(count),
         "-start_number", "0", "-q:v", "3", "-n", str(pattern),
     ]
     try:
         subprocess.run(
-            command, check=True, capture_output=True, timeout=timeout_seconds,
-            shell=False,
+            command, check=True, capture_output=True, text=True,
+            timeout=timeout_seconds, shell=False,
         )
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         raise MediaToolError("ffmpeg frame extraction failed or exceeded its time limit") from exc
 
+    timestamps = [
+        float(value)
+        for value in re.findall(r"pts_time:(-?\\d+(?:\\.\\d+)?)", result.stderr)
+    ]
     evidence: list[FrameEvidence] = []
-    for index in range(count):
+    for index, timestamp in enumerate(timestamps[:count]):
         output = run_dir / f"frame_{index:04d}.jpg"
         if output.is_file() and output.stat().st_size:
-            evidence.append(FrameEvidence(index * interval_seconds, str(output)))
+            evidence.append(FrameEvidence(timestamp, str(output)))
+    if len(evidence) != len(timestamps[:count]):
+        raise MediaToolError("FFmpeg frame files and timestamp metadata do not match.")
     return evidence
