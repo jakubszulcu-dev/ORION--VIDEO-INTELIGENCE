@@ -71,11 +71,14 @@ def validate_source_url(
         raise SourceURLPolicyError("Source URL must contain a hostname and no credentials.")
     if port not in (None, 443):
         raise SourceURLPolicyError("Non-standard URL ports are not supported.")
-    if parsed.fragment:
+    if "#" in url:
         raise SourceURLPolicyError("URL fragments are not supported.")
 
+    if hostname.endswith(".."):
+        raise SourceURLPolicyError("Source hostname has an invalid trailing-dot sequence.")
+    host_without_root_dot = hostname[:-1] if hostname.endswith(".") else hostname
     try:
-        normalized_host = hostname.rstrip(".").encode("idna").decode("ascii").lower()
+        normalized_host = host_without_root_dot.encode("idna").decode("ascii").lower()
     except UnicodeError as exc:
         raise SourceURLPolicyError("Source hostname is invalid.") from exc
 
