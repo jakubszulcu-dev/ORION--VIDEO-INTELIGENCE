@@ -195,3 +195,10 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 
 - Updated the security residual-risk text and threat-model table to reflect the implemented 2 GiB input-file ceiling and the 33,177,600-pixel ceiling applied to every video stream.
 - Aggregate extracted-frame output bytes and FFprobe stdout capture remain unbounded and are still open risks.
+
+
+## URL parser review correction — 2026-12-06
+
+- Full PR review found that the URL intake policy rejected leading/trailing whitespace and control characters but did not reject an ordinary space embedded inside a URL.
+- Updated validation to reject all Unicode whitespace plus control characters anywhere in the URL; added regression cases for embedded space and tab.
+- Percent-encoded URL data remains distinct from literal whitespace and is not rejected by this check.

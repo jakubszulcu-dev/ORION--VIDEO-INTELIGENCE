@@ -55,7 +55,7 @@ def validate_source_url(
     """
     if not isinstance(url, str) or not url or len(url) > MAX_SOURCE_URL_LENGTH:
         raise SourceURLPolicyError("Source URL is empty or exceeds 2048 characters.")
-    if url != url.strip() or any(ord(char) < 32 or ord(char) == 127 for char in url):
+    if any(char.isspace() or ord(char) < 32 or ord(char) == 127 for char in url):
         raise SourceURLPolicyError("Source URL contains whitespace or control characters.")
 
     try:

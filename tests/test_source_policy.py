@@ -121,3 +121,13 @@ def test_rejects_mixed_public_ipv4_and_private_ipv6_answers():
 
     with pytest.raises(SourceURLPolicyError, match="non-public"):
         validate_source_url("https://www.youtube.com/watch?v=abc", resolver=mixed_resolver)
+
+
+
+def test_rejects_internal_whitespace_in_url():
+    for url in (
+        "https://www.youtube.com/watch?v=abc def",
+        "https://www.youtube.com/watch?v=abc\tdef",
+    ):
+        with pytest.raises(SourceURLPolicyError, match="whitespace"):
+            validate_source_url(url, resolver=public_resolver)
