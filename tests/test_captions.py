@@ -1,6 +1,6 @@
 import pytest
 
-from orion_video.captions import parse_caption_text
+from orion_video.captions import MAX_CAPTION_FILE_BYTES, parse_caption_file, parse_caption_text
 
 
 def test_parse_srt_cues_and_comma_milliseconds():
@@ -51,8 +51,6 @@ def test_empty_caption_file():
 
 
 def test_reject_oversized_caption_file(tmp_path):
-    from orion_video.captions import MAX_CAPTION_FILE_BYTES, parse_caption_file
-
     path = tmp_path / "oversized.vtt"
     with path.open("wb") as handle:
         handle.truncate(MAX_CAPTION_FILE_BYTES + 1)
