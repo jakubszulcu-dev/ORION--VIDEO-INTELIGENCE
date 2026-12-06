@@ -45,6 +45,7 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [ ] Explicit consent and cost controls for cloud analysis.
 
 ## Phase 5 — Hardening
-- [ ] Threat model and security review.
+- [x] Initial working threat model documented in `docs/THREAT_MODEL.md`.
+- [ ] Independent security review and sandbox verification.
 - [ ] Resource isolation, rate limits, audit logs.
 - [ ] Reproducible packaging and end-to-end tests.

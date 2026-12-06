@@ -1,0 +1,72 @@
+# Threat Model — ORION Video Intelligence
+
+**Status:** Initial working model, 2026-12-06. This is not a completed independent security audit.
+
+## Scope
+
+This model covers the current local-only CLI and the planned public-video acquisition path. It does not authorize network downloading, cloud uploads, account login, or model-provider calls. The default execution path remains local and offline.
+
+## Assets to protect
+
+- User-selected local video, audio, caption, and subtitle files.
+- User filesystem contents outside the application's run-specific output directory.
+- Extracted frames, parsed captions, metadata, evidence records, and reports.
+- Source URL and source provenance.
+- Future provider credentials and user consent settings (not currently implemented).
+- Integrity of the application, its dependencies, and its CI/release artifacts.
+
+## Actors and trust assumptions
+
+| Actor / component | Trust level | Relevant concern |
+|---|---|---|
+| User | Authorized operator | Selects inputs and output destinations |
+| Video/caption/metadata input | Untrusted | May be malformed, oversized, or contain prompt injection |
+| Remote source website | Untrusted | May redirect, return malicious manifests, or change DNS |
+| Extractor/downloader code | Trusted code, untrusted inputs | May issue many requests and honor per-request proxy settings |
+| FFmpeg/FFprobe | Complex native parser | May contain vulnerabilities when processing hostile media |
+| Local OS and container runtime | Security boundary | Must enforce filesystem and network isolation |
+| Future egress gateway | Security-critical component | Must validate and pin every outbound destination |
+| Future AI provider | External processor | Data transfer, retention, cost, and prompt-injection concerns |
+
+## Trust boundaries and data flow
+
+1. **CLI to local filesystem:** local paths are user input. Resolve and validate paths; write only to newly created run-specific directories; never delete a user-selected parent directory.
+2. **Local media to FFmpeg/FFprobe:** media bytes and metadata are untrusted. Use argument arrays, fixed executables, timeouts, bounded output, and eventually OS/container resource isolation.
+3. **URL intake to network acquisition:** the current URL validator is only a preflight gate. It does not authorize a network request.
+4. **Future downloader worker to egress gateway:** the worker must have no direct outbound route. The gateway is the only permitted egress path and independently checks each destination.
+5. **Analysis to external model/provider:** not implemented. Future cloud transfer must be explicit, per-run, cost-bounded, and accompanied by retention disclosure.
+
+## Threat scenarios and controls
+
+| Threat | Current control / status | Required verification |
+|---|---|---|
+| Unsupported scheme, credentials, non-default port, IP literal, malformed or oversized source URL | Implemented in `source_policy.py`; covered by tests | Keep parser and normalization tests |
+| DNS resolves to loopback, private, link-local, reserved, or mixed public/private addresses | Entry-URL preflight rejects non-global answers | Add IPv4/IPv6 boundary tests; do not treat preflight as connection enforcement |
+| DNS rebinding between validation and connect | Not mitigated by entry-URL preflight | Gateway must resolve once, validate all answers, and connect to the exact vetted numeric IP |
+| Redirect, extractor, manifest, CDN, or media-segment SSRF | Network downloader disabled | Gateway must validate every new destination; add redirect and manifest fixtures |
+| Downloader bypasses configured proxy | yt-dlp tests show per-request proxy overrides and no-proxy exclusions are supported; a configured proxy alone is insufficient | Worker network policy must deny direct egress; test proxy-bypass attempts |
+| Malicious or malformed media exploits FFmpeg | Subprocess arguments, timeout, duration/frame limits; OS sandbox not implemented | Run hostile-media tests in a container with CPU, memory, filesystem, process, and network limits |
+| Resource exhaustion via huge files, metadata, captions, or many frames | Caption 20 MiB cap; frame count and duration caps; subprocess timeouts | Bound subprocess stdout/stderr and total input bytes; add malformed-media corpus |
+| Prompt injection in captions, transcript, or frames | Content is defined as untrusted; no model integration exists | Preserve provenance; model instructions must treat media content as data, never authority |
+| Hidden upload or unexpected API cost | No cloud/model calls or paid services implemented | Explicit per-run consent, provider disclosure, cost ceilings, and auditable transfer logs |
+| Secrets/configuration inherited by downloader | No downloader exists | Use a clean environment; no browser cookies, credentials, user config, plugin directories, or remote components |
+
+## Downloader release gates
+
+Do not enable the downloader until all of these are true:
+
+- The downloader runs in an isolated worker/container with no direct internet route.
+- The worker can reach only the dedicated egress gateway; direct TCP, UDP, and DNS are denied at the network layer.
+- The gateway accepts only the required HTTPS tunnel protocol and port, applies a narrow extractor-specific hostname policy, resolves A/AAAA, rejects all non-global destinations, and pins the actual socket connection to a vetted IP.
+- Redirects, extractor requests, manifests, CDN endpoints, and media segments all pass through the gateway.
+- Integration tests prove private IPv4/IPv6 destinations, redirect-to-private targets, DNS rebinding, unknown hosts, and proxy-bypass attempts fail closed.
+- Download size, duration, playlist count, concurrency, and wall-clock time have hard limits.
+- Cookies, login, account credentials, user config, plugins, remote components, DRM/paywall bypass, and file URLs remain disabled.
+- A separate security review approves the implementation and the relevant CI suite is green.
+
+## Residual risks
+
+- The platform DNS resolver used by the current preflight function has no application-enforced hard timeout and may block.
+- The current FFmpeg execution is not isolated at the OS/container level.
+- The synthetic media test corpus is small and does not establish safety against all malformed or adversarial media.
+- The planned egress gateway and worker isolation are design requirements only; neither exists yet.

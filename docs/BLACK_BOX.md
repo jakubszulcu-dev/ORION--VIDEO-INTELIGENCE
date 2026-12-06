@@ -10,8 +10,8 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
 - PR remains draft and unmerged; `main` has not been changed.
-- Latest verified CI commit: `a3a35df293faed2585194a2012148eca33c99b4a`.
-- CI run `47694237123` completed successfully: 42 passed in 1.26s; Ruff passed.
+- Latest verified CI commit: `d942a8ee377345970e756c3021bb59d4e051f556`.
+- CI runs `47694583248` (push) and `47694579111` (PR) completed successfully; 42 tests passed and Ruff passed.
 - Earlier Phase 1 baseline run `47691962533` and PR run `47691964908` passed with 20 tests; these are historical baseline results, not the current test count.
 - CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
 - No API keys, paid services, URL downloading, transcription, model calls, or cloud uploads are configured or implemented.
@@ -129,3 +129,10 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - ADR-008 records the resulting architecture: isolate the downloader at OS/container network level, allow egress only to a dedicated gateway, and have that gateway validate and pin every destination IP.
 - The gateway must cover redirects, extractor-generated requests, manifests, CDN endpoints, and media segments. Unknown hosts fail closed.
 - This is a design decision, not an implemented control. URL downloading remains disabled. Do not mark Phase 2 complete until the gateway and bypass/redirect/DNS-rebinding integration tests pass.
+
+
+## Threat model — 2026-12-06
+
+- Added `docs/THREAT_MODEL.md` covering assets, actors, trust boundaries, local media processing, future network acquisition, prompt injection, resource exhaustion, privacy, and verification gates.
+- This is an initial working threat model, not an independent security audit.
+- The downloader release gates explicitly require OS/container-level egress isolation because yt-dlp proxy settings can be overridden per request and no-proxy rules can bypass a configured proxy.

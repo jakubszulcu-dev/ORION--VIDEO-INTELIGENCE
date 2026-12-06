@@ -45,7 +45,7 @@ An independent, evidence-first video analysis system designed to make video cont
 
 ## Development
 
-The current milestone focuses on deterministic local processing and reproducible tests. URL ingestion, transcription, model calls, and cloud transfer are not implemented. See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Decisions](docs/DECISIONS.md), and the [Black Box](docs/BLACK_BOX.md).
+The current milestone focuses on deterministic local processing and reproducible tests. URL ingestion, transcription, model calls, and cloud transfer are not implemented. See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Threat Model](docs/THREAT_MODEL.md), [Decisions](docs/DECISIONS.md), and the [Black Box](docs/BLACK_BOX.md).
 
 ## Upstream reference
 
