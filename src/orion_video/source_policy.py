@@ -76,7 +76,7 @@ def validate_source_url(
 
     if hostname.endswith(".."):
         raise SourceURLPolicyError("Source hostname has an invalid trailing-dot sequence.")
-    host_without_root_dot = hostname[:-1] if hostname.endswith(".") else hostname
+    host_without_root_dot = hostname.removesuffix(".")
     try:
         normalized_host = host_without_root_dot.encode("idna").decode("ascii").lower()
     except UnicodeError as exc:
