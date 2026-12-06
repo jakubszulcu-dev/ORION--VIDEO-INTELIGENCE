@@ -21,9 +21,8 @@ def test_reject_invalid_frame_limit(tmp_path, max_frames):
 
 @pytest.mark.parametrize("timeout", [0, -1, float("nan"), float("inf")])
 def test_reject_invalid_timeout_before_probing(tmp_path, timeout):
-    with patch("orion_video.media.probe_media") as probe:
-        with pytest.raises(ValueError):
-            extract_frames("not-used.mp4", tmp_path, timeout_seconds=timeout)
+    with patch("orion_video.media.probe_media") as probe, pytest.raises(ValueError):
+        extract_frames("not-used.mp4", tmp_path, timeout_seconds=timeout)
     probe.assert_not_called()
 
 
