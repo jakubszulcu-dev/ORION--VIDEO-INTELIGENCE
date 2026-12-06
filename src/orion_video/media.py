@@ -7,7 +7,6 @@ import math
 import shutil
 import subprocess
 import tempfile
-import time
 from pathlib import Path
 
 from .models import FrameEvidence, MediaInfo
@@ -78,7 +77,7 @@ def extract_frames(
     max_frames: int = 120,
     timeout_seconds: int = 300,
 ) -> list[FrameEvidence]:
-    """Extract bounded timestamped frames into a new, non-overwriting run directory."""
+    """Extract bounded timestamped frames in one FFmpeg process into a fresh run directory."""
     if not math.isfinite(interval_seconds) or interval_seconds <= 0:
         raise ValueError("interval_seconds must be a finite positive number")
     if max_frames < 1 or max_frames > 1000:
@@ -96,28 +95,24 @@ def extract_frames(
     # A fresh directory prevents accidental overwrite of existing files or symlink targets.
     run_dir = Path(tempfile.mkdtemp(prefix="orion-run-", dir=destination))
     source = Path(info.path)
-    ffmpeg = _tool("ffmpeg")
     count = min(max_frames, max(1, math.ceil(info.duration_seconds / interval_seconds)))
-    deadline = time.monotonic() + timeout_seconds
-    evidence: list[FrameEvidence] = []
+    pattern = run_dir / "frame_%04d.jpg"
+    command = [
+        _tool("ffmpeg"), "-nostdin", "-v", "error", "-i", str(source),
+        "-vf", f"fps=1/{interval_seconds:.9f}", "-frames:v", str(count),
+        "-start_number", "0", "-q:v", "3", "-n", str(pattern),
+    ]
+    try:
+        subprocess.run(
+            command, check=True, capture_output=True, timeout=timeout_seconds,
+            shell=False,
+        )
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        raise MediaToolError("ffmpeg frame extraction failed or exceeded its time limit") from exc
 
+    evidence: list[FrameEvidence] = []
     for index in range(count):
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise MediaToolError("Total frame extraction time limit exceeded.")
-        timestamp = min(index * interval_seconds, max(0.0, info.duration_seconds - 0.001))
-        output = run_dir / f"frame_{index:04d}_{timestamp:.3f}s.jpg"
-        command = [
-            ffmpeg, "-nostdin", "-v", "error", "-ss", f"{timestamp:.3f}",
-            "-i", str(source), "-frames:v", "1", "-q:v", "3", "-n", str(output),
-        ]
-        try:
-            subprocess.run(
-                command, check=True, capture_output=True, timeout=remaining,
-                shell=False,
-            )
-        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
-            raise MediaToolError(f"ffmpeg frame extraction failed at {timestamp:.3f}s") from exc
+        output = run_dir / f"frame_{index:04d}.jpg"
         if output.is_file() and output.stat().st_size:
-            evidence.append(FrameEvidence(timestamp, str(output)))
+            evidence.append(FrameEvidence(index * interval_seconds, str(output)))
     return evidence
