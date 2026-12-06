@@ -2,9 +2,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from orion_video.media import extract_frames, probe_media
-
 import pytest
+
+from orion_video.media import extract_frames, probe_media
 
 
 TOOLS_AVAILABLE = shutil.which("ffmpeg") and shutil.which("ffprobe")
