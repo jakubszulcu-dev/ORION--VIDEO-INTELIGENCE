@@ -26,6 +26,8 @@ def public_resolver(hostname, *args, **kwargs):
         "https://example.com/video",
         "https://www.youtube.com.evil.example/video",
         "https://www.youtube.com/watch?v=abc#t=10",
+        "https://www.youtube.com/watch?v=abc#",
+        "https://www.youtube.com../watch?v=abc",
     ],
 )
 def test_rejects_unsafe_or_unsupported_urls(url):
@@ -89,3 +91,33 @@ def test_rejects_malformed_port_and_credentials():
     ):
         with pytest.raises(SourceURLPolicyError):
             validate_source_url(url, resolver=public_resolver)
+
+
+
+def test_normalizes_single_fully_qualified_host_dot():
+    result = validate_source_url(
+        "https://WWW.YouTube.com./watch?v=abc",
+        resolver=public_resolver,
+    )
+    assert result == "https://www.youtube.com/watch?v=abc"
+
+
+def test_rejects_private_ipv6_dns_answer():
+    def private_ipv6_resolver(hostname, *args, **kwargs):
+        return [
+            (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("fd00::1", 443, 0, 0)),
+        ]
+
+    with pytest.raises(SourceURLPolicyError, match="non-public"):
+        validate_source_url("https://www.youtube.com/watch?v=abc", resolver=private_ipv6_resolver)
+
+
+def test_rejects_mixed_public_ipv4_and_private_ipv6_answers():
+    def mixed_resolver(hostname, *args, **kwargs):
+        return [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443)),
+            (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("::1", 443, 0, 0)),
+        ]
+
+    with pytest.raises(SourceURLPolicyError, match="non-public"):
+        validate_source_url("https://www.youtube.com/watch?v=abc", resolver=mixed_resolver)
