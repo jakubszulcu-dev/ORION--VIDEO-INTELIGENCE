@@ -49,3 +49,14 @@ Before enabling URL ingestion: review SSRF, redirects, DNS/IP validation, local-
 Before enabling a model provider: review data transfer, retention terms, credential handling, request limits, and cost ceilings.
 
 Before exposing an API: require authentication, authorization, rate limits, request-size limits, and audit logging.
+
+
+## Phase 2 URL intake policy (pre-download gate)
+
+- The initial source URL must use HTTPS, have no embedded credentials, use the default HTTPS port, and match the exact supported-host allowlist in `orion_video.source_policy`.
+- IP-literal hosts, unsupported hosts, URL fragments, malformed URLs, oversized URLs, and control/whitespace characters are rejected.
+- DNS is resolved before acceptance; every returned A/AAAA address must be globally routable. A mixed public/private DNS answer is rejected.
+- DNS failures and empty DNS answers fail closed.
+- The URL validator is deliberately **not** described as complete SSRF protection. It validates only the user-supplied entry URL. It does not control redirects, extractor-generated requests, manifest URLs, CDN hosts, or media segment requests.
+- Do not connect this validator to a downloader until the complete outbound network path enforces destination policy at connection time, including redirects and every subsequent request. DNS validation followed by a separate hostname resolution is vulnerable to rebinding/TOCTOU.
+- yt-dlp remains optional and is not yet invoked by the application. No URL download is currently possible through the ORION CLI.
