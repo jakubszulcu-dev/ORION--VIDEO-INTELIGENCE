@@ -1,3 +1,5 @@
+import pytest
+
 from orion_video.captions import parse_caption_text
 
 
@@ -46,3 +48,14 @@ Short timestamp cue
 
 def test_empty_caption_file():
     assert parse_caption_text("WEBVTT\n\n") == []
+
+
+def test_reject_oversized_caption_file(tmp_path):
+    from orion_video.captions import MAX_CAPTION_FILE_BYTES, parse_caption_file
+
+    path = tmp_path / "oversized.vtt"
+    with path.open("wb") as handle:
+        handle.truncate(MAX_CAPTION_FILE_BYTES + 1)
+
+    with pytest.raises(ValueError, match="20 MiB"):
+        parse_caption_file(path)
