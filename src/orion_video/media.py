@@ -6,6 +6,8 @@ import json
 import math
 import shutil
 import subprocess
+import tempfile
+import time
 from pathlib import Path
 
 from .models import FrameEvidence, MediaInfo
@@ -15,6 +17,9 @@ class MediaToolError(RuntimeError):
     """Raised when a required media tool fails or returns invalid data."""
 
 
+MAX_EXTRACTION_DURATION_SECONDS = 6 * 60 * 60
+
+
 def _tool(name: str) -> str:
     executable = shutil.which(name)
     if not executable:
@@ -22,7 +27,13 @@ def _tool(name: str) -> str:
     return executable
 
 
+def _validate_timeout(timeout_seconds: float) -> None:
+    if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
+        raise ValueError("timeout_seconds must be a finite positive number")
+
+
 def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
+    _validate_timeout(timeout_seconds)
     source = Path(path).expanduser().resolve(strict=True)
     if not source.is_file():
         raise MediaToolError("Input must be a regular file.")
@@ -36,7 +47,7 @@ def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
             timeout=timeout_seconds, shell=False,
         )
         payload = json.loads(result.stdout)
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
         raise MediaToolError(f"ffprobe failed: {exc}") from exc
 
     streams = payload.get("streams", [])
@@ -67,34 +78,45 @@ def extract_frames(
     max_frames: int = 120,
     timeout_seconds: int = 300,
 ) -> list[FrameEvidence]:
-    """Extract at most max_frames at fixed intervals from a local video."""
+    """Extract bounded timestamped frames into a new, non-overwriting run directory."""
     if not math.isfinite(interval_seconds) or interval_seconds <= 0:
         raise ValueError("interval_seconds must be a finite positive number")
     if max_frames < 1 or max_frames > 1000:
         raise ValueError("max_frames must be between 1 and 1000")
+    _validate_timeout(timeout_seconds)
 
     info = probe_media(path)
     if not info.duration_seconds or info.duration_seconds <= 0:
         raise MediaToolError("Video duration is unavailable or zero.")
+    if info.duration_seconds > MAX_EXTRACTION_DURATION_SECONDS:
+        raise MediaToolError("Video exceeds the six-hour extraction duration limit.")
+
     destination = Path(output_dir).expanduser().resolve()
     destination.mkdir(parents=True, exist_ok=True)
+    # A fresh directory prevents accidental overwrite of existing files or symlink targets.
+    run_dir = Path(tempfile.mkdtemp(prefix="orion-run-", dir=destination))
     source = Path(info.path)
+    ffmpeg = _tool("ffmpeg")
     count = min(max_frames, max(1, math.ceil(info.duration_seconds / interval_seconds)))
+    deadline = time.monotonic() + timeout_seconds
     evidence: list[FrameEvidence] = []
 
     for index in range(count):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise MediaToolError("Total frame extraction time limit exceeded.")
         timestamp = min(index * interval_seconds, max(0.0, info.duration_seconds - 0.001))
-        output = destination / f"frame_{index:04d}_{timestamp:.3f}s.jpg"
+        output = run_dir / f"frame_{index:04d}_{timestamp:.3f}s.jpg"
         command = [
-            _tool("ffmpeg"), "-nostdin", "-v", "error", "-ss", f"{timestamp:.3f}",
-            "-i", str(source), "-frames:v", "1", "-q:v", "3", "-y", str(output),
+            ffmpeg, "-nostdin", "-v", "error", "-ss", f"{timestamp:.3f}",
+            "-i", str(source), "-frames:v", "1", "-q:v", "3", "-n", str(output),
         ]
         try:
             subprocess.run(
-                command, check=True, capture_output=True, timeout=timeout_seconds,
+                command, check=True, capture_output=True, timeout=remaining,
                 shell=False,
             )
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             raise MediaToolError(f"ffmpeg frame extraction failed at {timestamp:.3f}s") from exc
         if output.is_file() and output.stat().st_size:
             evidence.append(FrameEvidence(timestamp, str(output)))
