@@ -5,10 +5,10 @@ an SSRF boundary for a downloader: redirects, manifests, and media segment
 requests must be independently constrained by the network transport.
 """
 
-import collections.abc
 import ipaddress
 import socket
-import urllib.parse
+from collections.abc import Callable
+from urllib.parse import urlsplit, urlunsplit
 
 
 SUPPORTED_SOURCE_HOSTS = frozenset(
@@ -27,7 +27,7 @@ SUPPORTED_SOURCE_HOSTS = frozenset(
 )
 MAX_SOURCE_URL_LENGTH = 2048
 
-AddressResolver = collections.abc.Callable[..., list[tuple]]
+AddressResolver = Callable[..., list[tuple]]
 
 
 class SourceURLPolicyError(ValueError):
@@ -60,7 +60,7 @@ def validate_source_url(
         raise SourceURLPolicyError("Source URL contains whitespace or control characters.")
 
     try:
-        parsed = urllib.parse.urlsplit(url)
+        parsed = urlsplit(url)
         hostname = parsed.hostname
         port = parsed.port
     except ValueError as exc:
@@ -110,4 +110,4 @@ def validate_source_url(
     netloc = normalized_host
     if parsed.port == 443:
         netloc = f"{netloc}:443"
-    return urllib.parse.urlunsplit(("https", netloc, parsed.path or "/", parsed.query, ""))
+    return urlunsplit(("https", netloc, parsed.path or "/", parsed.query, ""))
