@@ -123,4 +123,6 @@ def extract_frames(
             evidence.append(FrameEvidence(timestamp, str(output)))
     if len(evidence) != len(timestamps[:count]):
         raise MediaToolError("FFmpeg frame files and timestamp metadata do not match.")
+    if not evidence:
+        raise MediaToolError("FFmpeg did not produce any timestamped frames.")
     return evidence
