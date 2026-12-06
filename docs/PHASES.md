@@ -10,11 +10,11 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [x] Total timeout, six-hour duration ceiling, isolated output directory, and no-overwrite behavior.
 - [x] Actual frame presentation timestamps captured from FFmpeg `showinfo`.
 - [x] SRT/WebVTT parsing, including short WebVTT timestamps and cue settings.
-- [x] Unit tests for parsing and safety limits.
-- [x] Synthetic media integration test.
+- [x] Local caption file size ceiling (20 MiB).
+- [x] Unit and synthetic-media integration tests.
 - [x] CI installs FFmpeg/FFprobe and uses Node 24-compatible GitHub Actions.
-- [ ] Verify CI on latest branch head after import cleanup.
-- [ ] Complete security review of PR diff.
+- [x] Latest push and PR CI both green: 20 tests passed, Ruff passed.
+- [ ] Complete final security review of PR diff.
 
 ## Phase 2 — Source acquisition
 - [ ] Add optional yt-dlp adapter behind explicit URL mode.
