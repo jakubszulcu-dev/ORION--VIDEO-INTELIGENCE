@@ -55,7 +55,7 @@ def test_extraction_uses_one_process_and_fresh_run_directory(tmp_path):
     assert run.call_count == 1
     assert run.call_args.kwargs["shell"] is False
     assert "-n" in run.call_args.args[0]
-    assert run.call_args.args[0][run.call_args.args[0].index("-protocol_whitelist") + 1] == "file,pipe"
+    assert run.call_args.args[0][run.call_args.args[0].index("-protocol_whitelist") + 1] == "file"
     assert run.call_args.kwargs["timeout"] < 300
 
 
@@ -103,7 +103,7 @@ def test_probe_uses_restricted_protocols_and_limited_metadata(tmp_path):
         result = probe_media(source)
 
     command = run.call_args.args[0]
-    assert command[command.index("-protocol_whitelist") + 1] == "file,pipe"
+    assert command[command.index("-protocol_whitelist") + 1] == "file"
     assert "-show_entries" in command
     assert result.duration_seconds == 12.5
 

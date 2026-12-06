@@ -19,7 +19,7 @@ class MediaToolError(RuntimeError):
 
 
 MAX_EXTRACTION_DURATION_SECONDS = 6 * 60 * 60
-LOCAL_INPUT_PROTOCOLS = "file,pipe"
+LOCAL_INPUT_PROTOCOLS = "file"
 
 
 def _tool(name: str) -> str:

@@ -21,7 +21,7 @@ Video files, captions, subtitles, transcripts, filenames, metadata, and web page
 
 - Only local filesystem paths are accepted; URL downloading and outbound media requests are not implemented.
 - FFprobe and FFmpeg are launched with argument arrays and `shell=False`.
-- FFprobe and FFmpeg input protocols are restricted to `file,pipe`, preventing local playlists/manifests from initiating HTTP/HTTPS/other network fetches through FFmpeg. Metadata output is limited with `-show_entries`.
+- FFprobe and FFmpeg input protocols are restricted to `file`, preventing local playlists/manifests from initiating HTTP/HTTPS/other network fetches through FFmpeg. Metadata output is limited with `-show_entries`.
 - FFprobe and FFmpeg operations share one total probe-plus-extraction timeout; frame extraction runs as one bounded FFmpeg process.
 - Failed extraction removes only its newly created run directory.
 - Frame extraction rejects intervals outside valid numeric bounds, caps output at 1,000 frames, and rejects media longer than six hours.
@@ -60,7 +60,7 @@ Before exposing an API: require authentication, authorization, rate limits, requ
 - DNS is resolved before acceptance; every returned A/AAAA address must be globally routable. A mixed public/private DNS answer is rejected.
 - DNS failures and empty DNS answers fail closed.
 - The current system resolver call has no application-enforced hard timeout; platform DNS resolution may block. This preflight must not be used as a network enforcement boundary.
-- FFmpeg's `protocol_whitelist` is set to `file,pipe` for local inputs; this is a protocol-level defense, not a filesystem sandbox.
+- FFmpeg's `protocol_whitelist` is set to `file` for local inputs; this is a protocol-level defense, not a filesystem sandbox.
 - The URL validator is deliberately **not** described as complete SSRF protection. It validates only the user-supplied entry URL. It does not control redirects, extractor-generated requests, manifest URLs, CDN hosts, or media segment requests.
 - Do not connect this validator to a downloader until the complete outbound network path enforces destination policy at connection time, including redirects and every subsequent request. DNS validation followed by a separate hostname resolution is vulnerable to rebinding/TOCTOU.
 - yt-dlp remains optional and is not yet invoked by the application. No URL download is currently possible through the ORION CLI.

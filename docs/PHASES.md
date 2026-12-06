@@ -12,7 +12,7 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [x] SRT/WebVTT parsing, including short WebVTT timestamps and cue settings.
 - [x] Local caption file size ceiling (20 MiB).
 - [x] Unit and synthetic-media integration tests.
-- [x] Restrict FFprobe/FFmpeg input protocols to `file,pipe` and add a local-playlist network-fetch regression test.
+- [x] Restrict FFprobe/FFmpeg input protocols to `file` and add a local-playlist network-fetch regression test.
 - [x] CI installs FFmpeg/FFprobe and uses Node 24-compatible GitHub Actions.
 - [x] Initial Phase 1 baseline verified: 20 tests passed, Ruff passed (historical baseline; Phase 2 now has the expanded suite).
 - [ ] Complete final security review of PR diff.

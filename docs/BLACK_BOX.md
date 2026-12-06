@@ -148,3 +148,6 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Added an integration test with a loopback HTTP server and a local HLS manifest; the server must receive zero requests.
 - Verified on commit `2d1ee08570803de05debfb22a66dfc9680c66f96`: 45 tests passed; Ruff passed in both push and PR CI.
 - A first attempt failed because the timestamp regex was accidentally double-escaped; the CI failure exposed it, and the next commit restored the correct regex. The verified build now exercises timestamp extraction in both unit and synthetic-media integration tests.
+
+
+- Tightened the local FFmpeg input protocol allowlist from `file,pipe` to `file`; the CLI only accepts filesystem paths and does not need pipe input. The filesystem sandbox remains a separate required control because local file references are still possible.
