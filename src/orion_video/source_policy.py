@@ -5,9 +5,9 @@ an SSRF boundary for a downloader: redirects, manifests, and media segment
 requests must be independently constrained by the network transport.
 """
 
+from collections.abc import Callable
 import ipaddress
 import socket
-from collections.abc import Callable
 from urllib.parse import urlsplit, urlunsplit
 
 
