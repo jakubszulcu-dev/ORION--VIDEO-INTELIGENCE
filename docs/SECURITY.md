@@ -61,3 +61,14 @@ Before exposing an API: require authentication, authorization, rate limits, requ
 - The URL validator is deliberately **not** described as complete SSRF protection. It validates only the user-supplied entry URL. It does not control redirects, extractor-generated requests, manifest URLs, CDN hosts, or media segment requests.
 - Do not connect this validator to a downloader until the complete outbound network path enforces destination policy at connection time, including redirects and every subsequent request. DNS validation followed by a separate hostname resolution is vulnerable to rebinding/TOCTOU.
 - yt-dlp remains optional and is not yet invoked by the application. No URL download is currently possible through the ORION CLI.
+
+
+## Required downloader egress boundary (not implemented)
+
+- A downloader-level `--proxy` setting is not sufficient. yt-dlp supports per-request proxy overrides and no-proxy exclusions; the worker must be unable to open direct outbound sockets.
+- Run acquisition in an isolated worker/container/network namespace whose only outbound destination is the egress gateway. Deny direct TCP/UDP/DNS egress from the worker.
+- The gateway must allow only HTTPS CONNECT to port 443 for extractor-approved hostnames, resolve A/AAAA answers itself, reject every non-global address, and connect to the vetted numeric IP without a second DNS lookup.
+- Re-check every new destination for redirects, extractor requests, manifests, CDN endpoints, and media segments. Unknown hosts fail closed.
+- Do not provide cookies, account credentials, user configuration, plugin directories, remote components, or file-URL access to the downloader.
+- Add integration tests for direct-egress denial, proxy bypass attempts, private/link-local/reserved IPv4 and IPv6 destinations, redirect-to-private targets, manifest/segment targets, and DNS-rebinding resistance.
+- This is a design requirement only. No downloader or network acquisition is enabled in the current CLI.

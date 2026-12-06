@@ -120,3 +120,12 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Important security decision: this is only an entry-URL gate. It does not validate yt-dlp redirects, extractor requests, manifests, CDN URLs, or media segments, and it does not prevent DNS rebinding between validation and connection.
 - Therefore yt-dlp remains optional but unused. Do not wire network download into the CLI until a transport-level egress boundary has been implemented and tested for every outbound request.
 - Latest verified Phase 2 CI is green: commit `a3a35df293faed2585194a2012148eca33c99b4a`, run `47694237123`, 42 tests passed and Ruff passed.
+
+
+## Network transport design finding — 2026-12-06
+
+- Reviewed yt-dlp's official networking tests and network options.
+- Important finding: configuring yt-dlp with a proxy is not an enforced network boundary. Its tests explicitly exercise per-request proxy disablement (`proxies={'http': None}`) and no-proxy exclusions; the CLI documentation also permits an empty proxy value for direct connections.
+- ADR-008 records the resulting architecture: isolate the downloader at OS/container network level, allow egress only to a dedicated gateway, and have that gateway validate and pin every destination IP.
+- The gateway must cover redirects, extractor-generated requests, manifests, CDN endpoints, and media segments. Unknown hosts fail closed.
+- This is a design decision, not an implemented control. URL downloading remains disabled. Do not mark Phase 2 complete until the gateway and bypass/redirect/DNS-rebinding integration tests pass.

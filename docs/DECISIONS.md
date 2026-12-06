@@ -44,3 +44,27 @@ Start with documentation and threat boundaries. Add ingestion, media processing,
 A user-supplied URL validator is necessary but insufficient for safe downloader integration. Extractors may follow redirects and request manifests, segments, and CDN resources whose URLs are derived from remote content. DNS preflight alone is also vulnerable to rebinding/TOCTOU if the transport resolves the hostname again at connection time.
 
 Therefore, the application must not invoke yt-dlp or any network downloader until every outbound connection is constrained at the transport or OS egress boundary. The control must validate the actual destination IP at connection time and revalidate redirects and subsequent requests. Until then, only the offline URL intake validator is available; network download remains disabled.
+
+
+## ADR-008 — A configured downloader proxy is not an enforced egress boundary
+
+**Status:** Accepted
+
+A downloader's proxy setting alone is not a security boundary. yt-dlp's own networking tests demonstrate that a request can explicitly override a configured proxy with `None`, and that supported handlers honor `no_proxy` exclusions. Its documented CLI also permits an empty proxy value to select direct connections.
+
+References:
+- yt-dlp networking tests: https://github.com/yt-dlp/yt-dlp/blob/master/test/test_networking.py
+- yt-dlp network options: https://github.com/yt-dlp/yt-dlp#network-options
+
+Therefore, do not enable URL downloading merely by setting yt-dlp's `proxy` option.
+
+The required v1 design is a defense-in-depth egress boundary:
+
+1. Run the downloader in a dedicated isolated worker (container or network namespace) with no direct outbound route. Firewall policy must permit outbound traffic only to a dedicated local egress gateway; direct TCP, UDP, and DNS from the worker must be denied.
+2. The gateway must accept only the required HTTPS tunnel form (initially TCP port 443), apply an extractor-specific hostname policy, resolve all A/AAAA answers, reject any non-global address, and connect to a vetted numeric IP without resolving the hostname again.
+3. Every new destination used by redirects, extractor requests, manifests, CDN endpoints, and media segments must pass through the same gateway and be independently checked. The network sandbox, not yt-dlp configuration, prevents per-request proxy overrides and no-proxy rules from bypassing the gateway.
+4. Unknown destination hosts fail closed. Begin with a narrow source profile (potentially one extractor) rather than a permissive catch-all list.
+5. The downloader receives no browser cookies, account credentials, user config, plugin directories, remote components, or file-URL permission. Authentication, DRM, paywall, and access-control bypass remain out of scope.
+6. Before enabling the adapter, add integration tests proving that direct sockets and proxy-bypass attempts cannot escape, redirects to loopback/private/link-local/reserved IPv4 or IPv6 are blocked, DNS rebinding cannot change the connected IP, and manifest/segment destinations are checked.
+
+Until this boundary is implemented and independently reviewed, URL acquisition remains disabled. A normal HTTP/SOCKS proxy configured inside yt-dlp is insufficient.

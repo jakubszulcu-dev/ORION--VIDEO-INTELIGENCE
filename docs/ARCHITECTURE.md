@@ -38,3 +38,12 @@ Define interfaces before choosing a default provider. Provider-specific request 
 - Explicit resource ceilings for duration, file size, frame count, and extracted audio.
 - Structured logs without credentials or raw sensitive media.
 - Reproducible dependency versions and documented supported runtimes.
+
+
+## Planned network acquisition boundary (not implemented)
+
+The downloader must execute inside an isolated worker with no direct egress. A dedicated egress gateway is the only permitted network destination. The gateway applies an extractor-specific host policy, validates every destination's A/AAAA answers, rejects non-global IPs, and dials the exact vetted numeric address to avoid a second DNS lookup.
+
+The worker's network policy must make proxy bypass impossible at the OS/container layer. This is required because downloader-level proxy settings can be overridden per request and no-proxy rules can exempt destinations. Redirects, extractor-generated requests, manifests, CDN hosts, and media segments must all use the same enforced gateway. Unknown hosts fail closed.
+
+This design is not implemented yet; the CLI remains local-only. See ADR-008 for acceptance criteria.

@@ -23,7 +23,9 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [x] Cover empty URL fragments, malformed trailing-dot hostnames, valid single root dots, private IPv6, and mixed IPv4/IPv6 DNS answers.
 - [x] Document the lack of an application-enforced timeout around the platform DNS resolver.
 - [x] Verify 42 tests and Ruff on commit `a3a35df` (CI run `47694237123`).
-- [ ] Build a network transport that validates every connection destination, redirect, extractor request, manifest, and media segment (including DNS-rebinding protection).
+- [x] Record the required egress-boundary design in ADR-008 after reviewing yt-dlp proxy-bypass behavior.
+- [ ] Implement an isolated worker and enforced egress gateway; a yt-dlp proxy option alone is not sufficient.
+- [ ] Validate every connection destination, redirect, extractor request, manifest, and media segment (including DNS-rebinding protection).
 - [ ] Add optional yt-dlp adapter only after the complete outbound network boundary is verified.
 - [ ] Enforce duration, byte-size, wall-clock, and playlist limits.
 - [ ] Prefer native captions and preserve source attribution.
