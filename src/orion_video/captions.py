@@ -1,0 +1,46 @@
+"""Small, dependency-free parser for SRT and WebVTT caption files."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from .models import CaptionCue
+
+_TIMESTAMP = re.compile(
+    r"(?P<start>\d{2}:\d{2}:\d{2}[,.]\d{3})\s+-->\s+"
+    r"(?P<end>\d{2}:\d{2}:\d{2}[,.]\d{3})"
+)
+
+
+def _seconds(value: str) -> float:
+    hours, minutes, seconds = value.replace(",", ".").split(":")
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+
+
+def parse_caption_text(content: str) -> list[CaptionCue]:
+    """Parse common SRT/WebVTT timestamp blocks; ignore malformed/empty cues."""
+    cues: list[CaptionCue] = []
+    lines = content.replace("\ufeff", "").splitlines()
+    index = 0
+    while index < len(lines):
+        match = _TIMESTAMP.search(lines[index])
+        if not match:
+            index += 1
+            continue
+        start = _seconds(match.group("start"))
+        end = _seconds(match.group("end"))
+        index += 1
+        text_lines: list[str] = []
+        while index < len(lines) and lines[index].strip():
+            text_lines.append(lines[index].strip())
+            index += 1
+        text = " ".join(text_lines).strip()
+        if end > start and text:
+            cues.append(CaptionCue(start, end, text))
+        index += 1
+    return cues
+
+
+def parse_caption_file(path: str | Path) -> list[CaptionCue]:
+    return parse_caption_text(Path(path).read_text(encoding="utf-8-sig"))
