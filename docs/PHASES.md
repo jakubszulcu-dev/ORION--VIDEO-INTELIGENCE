@@ -6,13 +6,14 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 ## Phase 1 — Local deterministic MVP
 - [x] Python package and CLI skeleton.
 - [x] Local media metadata via ffprobe.
-- [x] Bounded timestamp-based frame extraction via ffmpeg.
-- [x] SRT/WebVTT caption parsing, including WebVTT short timestamps.
-- [x] Unit tests for caption parsing and input limits.
-- [x] CI workflow.
-- [x] Single-process frame extraction with total timeout, six-hour media-duration ceiling, isolated output directory, and no-overwrite behavior.
-- [ ] Verify CI after latest hardening commits.
-- [ ] Add synthetic media fixture and end-to-end CLI test.
+- [x] Bounded timestamp-based frame extraction in one FFmpeg process.
+- [x] Total timeout, six-hour duration ceiling, isolated output directory, and no-overwrite behavior.
+- [x] Actual frame presentation timestamps captured from FFmpeg `showinfo`.
+- [x] SRT/WebVTT parsing, including short WebVTT timestamps and cue settings.
+- [x] Unit tests for parsing and safety limits.
+- [x] Synthetic media integration test.
+- [x] CI installs FFmpeg/FFprobe and uses Node 24-compatible GitHub Actions.
+- [ ] Verify CI on latest branch head after import cleanup.
 - [ ] Complete security review of PR diff.
 
 ## Phase 2 — Source acquisition
