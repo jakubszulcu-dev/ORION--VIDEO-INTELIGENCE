@@ -113,7 +113,10 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - URL intake accepts only HTTPS URLs on the exact allowlist: YouTube, Vimeo, and Dailymotion public page hosts.
 - Rejects credentials, non-default ports, IP-literal hosts, unsupported hosts, fragments, malformed or oversized URLs, whitespace/control characters.
 - Resolves DNS and rejects any non-global address; DNS failure and empty answer fail closed.
+- Rejects literal fragment delimiters, repeated trailing dots, and invalid host syntax; normalizes a single DNS root dot.
+- Test coverage includes private IPv6 and mixed public IPv4/private IPv6 DNS answers.
+- The platform `getaddrinfo` resolver has no application-enforced hard timeout; it may block.
 - Added deterministic tests with injected DNS resolver, including private and mixed public/private answers.
 - Important security decision: this is only an entry-URL gate. It does not validate yt-dlp redirects, extractor requests, manifests, CDN URLs, or media segments, and it does not prevent DNS rebinding between validation and connection.
 - Therefore yt-dlp remains optional but unused. Do not wire network download into the CLI until a transport-level egress boundary has been implemented and tested for every outbound request.
-- Latest CI status for these new changes is pending; verify before claiming tests pass.
+- Latest verified Phase 2 CI is green: commit `a3a35df293faed2585194a2012148eca33c99b4a`, run `47694237123`, 42 tests passed and Ruff passed.
