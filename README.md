@@ -4,7 +4,7 @@ An independent, evidence-first video analysis system designed to make video cont
 
 ## Project status
 
-**Phase 0 — foundation and architecture.** This repository is a clean-room project scaffold. The upstream `bradautomates/claude-video` project is a technical reference, not a codebase copied wholesale into this repository.
+**Phase 1 — local deterministic MVP (under review).** The current branch contains a local-only CLI for media probing, bounded frame extraction, and SRT/WebVTT parsing. The upstream `bradautomates/claude-video` project is a technical reference, not a codebase copied wholesale into this repository.
 
 ## Goals
 
@@ -45,7 +45,7 @@ An independent, evidence-first video analysis system designed to make video cont
 
 ## Development
 
-The initial milestone focuses on documentation, threat boundaries, and reproducible tests before implementing ingestion or model calls. See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Decisions](docs/DECISIONS.md), and the [Black Box](docs/BLACK_BOX.md).
+The current milestone focuses on deterministic local processing and reproducible tests. URL ingestion, transcription, model calls, and cloud transfer are not implemented. See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Decisions](docs/DECISIONS.md), and the [Black Box](docs/BLACK_BOX.md).
 
 ## Upstream reference
 
