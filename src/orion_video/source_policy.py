@@ -10,7 +10,6 @@ import socket
 from collections.abc import Callable
 from urllib.parse import urlsplit, urlunsplit
 
-
 SUPPORTED_SOURCE_HOSTS = frozenset(
     {
         "youtube.com",
