@@ -50,3 +50,29 @@ The initial milestone focuses on documentation, threat boundaries, and reproduci
 ## Upstream reference
 
 The reference project is [bradautomates/claude-video](https://github.com/bradautomates/claude-video). Its repository declares the MIT License. Any future reuse of source code must retain the required copyright and license notices and be reviewed file-by-file. This project does not imply endorsement by or affiliation with the upstream author.
+
+
+## Local MVP setup
+
+Requirements: Python 3.11+, FFmpeg and FFprobe available on PATH.
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+```
+
+Optional URL downloader (not yet wired into the CLI):
+
+```bash
+python -m pip install -e ".[download]"
+```
+
+## Current CLI
+
+```bash
+orion-video probe ./video.mp4
+orion-video frames ./video.mp4 --output ./frames --interval 10 --max-frames 120
+orion-video captions ./captions.vtt
+```
+
+The current MVP operates on local files only. It does not download URLs, transcribe audio, call an AI model, or upload media. Frame extraction requires FFmpeg/FFprobe installed separately; installing a similarly named Python package is not sufficient.
