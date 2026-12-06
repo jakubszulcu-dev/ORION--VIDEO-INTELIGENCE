@@ -7,11 +7,10 @@ requests must be independently constrained by the network transport.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from urllib.parse import urlsplit, urlunsplit
-
 import ipaddress
 import socket
+from collections.abc import Callable
+from urllib.parse import urlsplit, urlunsplit
 
 
 SUPPORTED_SOURCE_HOSTS = frozenset(
