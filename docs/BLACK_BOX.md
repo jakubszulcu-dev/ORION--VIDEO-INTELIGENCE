@@ -102,3 +102,15 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 4. Keep the default path free of paid calls and hidden uploads.
 5. Record exact commands, outputs, test results, and commit SHAs after implementation.
 6. If a change affects architecture, security, cost, or data retention, update the relevant ADR and this log.
+
+
+## Phase 2 progress — 2026-12-06
+
+- Added `src/orion_video/source_policy.py` and `tests/test_source_policy.py`.
+- URL intake accepts only HTTPS URLs on the exact allowlist: YouTube, Vimeo, and Dailymotion public page hosts.
+- Rejects credentials, non-default ports, IP-literal hosts, unsupported hosts, fragments, malformed or oversized URLs, whitespace/control characters.
+- Resolves DNS and rejects any non-global address; DNS failure and empty answer fail closed.
+- Added deterministic tests with injected DNS resolver, including private and mixed public/private answers.
+- Important security decision: this is only an entry-URL gate. It does not validate yt-dlp redirects, extractor requests, manifests, CDN URLs, or media segments, and it does not prevent DNS rebinding between validation and connection.
+- Therefore yt-dlp remains optional but unused. Do not wire network download into the CLI until a transport-level egress boundary has been implemented and tested for every outbound request.
+- Latest CI status for these new changes is pending; verify before claiming tests pass.
