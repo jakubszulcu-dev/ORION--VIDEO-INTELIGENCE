@@ -96,6 +96,7 @@ def extract_frames(
     if info.duration_seconds > MAX_EXTRACTION_DURATION_SECONDS:
         raise MediaToolError("Video exceeds the six-hour extraction duration limit.")
 
+    ffmpeg_executable = _tool("ffmpeg")
     destination = Path(output_dir).expanduser().resolve()
     destination.mkdir(parents=True, exist_ok=True)
     # A fresh directory prevents accidental overwrite of existing files or symlink targets.
@@ -104,7 +105,7 @@ def extract_frames(
     count = min(max_frames, max(1, math.ceil(info.duration_seconds / interval_seconds)))
     pattern = run_dir / "frame_%04d.jpg"
     command = [
-        _tool("ffmpeg"), "-nostdin", "-hide_banner", "-nostats", "-v", "info",
+        ffmpeg_executable, "-nostdin", "-hide_banner", "-nostats", "-v", "info",
         "-protocol_whitelist", LOCAL_INPUT_PROTOCOLS,
         "-i", str(source), "-vf", f"fps={1.0 / interval_seconds:.9f},showinfo",
         "-frames:v", str(count),
@@ -121,7 +122,7 @@ def extract_frames(
         )
         timestamps = [
             float(value)
-            for value in re.findall(r"pts_time:(-?\\d+(?:\\.\\d+)?)", result.stderr)
+            for value in re.findall(r"pts_time:(-?\d+(?:\.\d+)?)", result.stderr)
         ]
         evidence: list[FrameEvidence] = []
         for index, timestamp in enumerate(timestamps[:count]):
