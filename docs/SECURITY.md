@@ -10,12 +10,30 @@ Video files, captions, subtitles, transcripts, filenames, metadata, and web page
 2. **Explicit network consent.** Do not upload local media or extracted audio to a cloud provider without clear user selection for that run.
 3. **Explicit cost consent.** Paid APIs remain disabled unless configured and deliberately selected.
 4. **Credential hygiene.** Read secrets only from environment or a user-controlled secret store. Never commit keys, echo them, or include them in reports.
-5. **Acquisition limits.** Enforce source allowlists/policies where practical, timeouts, file-size/duration limits, and safe temporary paths.
+5. **Acquisition limits.** Before URL acquisition, enforce source policies, timeouts, file-size/duration limits, and safe temporary paths.
 6. **No access-control bypass.** Do not bypass DRM, authentication, paywalls, or platform restrictions.
 7. **Safe subprocesses.** Use argument arrays, fixed executable names, timeouts, and no shell interpolation of untrusted input.
 8. **Cleanup.** Remove only the run-specific temporary directory created by this application. Never recursively delete a user-selected parent directory.
 9. **Provenance.** Record source, timestamps, processing versions, provider/model, and whether content left the local environment.
 10. **Retention.** Define retention and deletion behavior before adding persistent media storage.
+
+## Current local MVP controls
+
+- Only local filesystem paths are accepted; URL downloading and outbound media requests are not implemented.
+- FFprobe and FFmpeg are launched with argument arrays and `shell=False`.
+- FFprobe and FFmpeg operations have timeouts; frame extraction runs as one bounded FFmpeg process.
+- Frame extraction rejects intervals outside valid numeric bounds, caps output at 1,000 frames, and rejects media longer than six hours.
+- Frame outputs are written under a newly created per-run directory and FFmpeg's no-overwrite option is enabled.
+- Frame timestamps are read from FFmpeg `showinfo` metadata rather than guessed from requested intervals.
+- Local caption files larger than 20 MiB are rejected.
+- CI tests include a synthetic media integration case; CI installs FFmpeg/FFprobe explicitly.
+- No model calls, transcription, URL downloads, cloud uploads, or paid provider calls exist in the current MVP.
+
+## Residual risks
+
+- FFmpeg is a complex parser for untrusted media. The current CLI does not sandbox FFmpeg at the OS/container level. For hostile media, use a dedicated isolated process/container with CPU, memory, filesystem, and network restrictions.
+- The test corpus is synthetic and small. Real-world codec, variable-frame-rate, malformed-container, and unusual-stream testing remains necessary.
+- The current CLI is not a network service and has no authentication/API surface. Reassess authentication, authorization, rate limits, and SSRF before adding a service or URL ingestion.
 
 ## Privacy defaults
 
