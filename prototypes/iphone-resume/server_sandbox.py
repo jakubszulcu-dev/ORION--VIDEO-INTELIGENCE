@@ -144,10 +144,12 @@ class UploadSandbox:
     def complete(self, owner: str, upload_id: str, checksum: str) -> UploadStatus:
         with self._lock:
             entry = self._require_owner(owner, upload_id)
-            if entry.state != "receiving":
+            if entry.state not in ("receiving", "quarantined"):
                 raise UploadRejected("upload_closed")
             if not _is_digest(checksum) or not hmac.compare_digest(checksum, entry.checksum):
                 raise UploadRejected("invalid_complete_digest")
+            if entry.state == "quarantined":
+                return entry.snapshot()
             if len(entry.parts) != entry.part_count:
                 raise UploadRejected("missing_parts")
             digest = hashlib.sha256()

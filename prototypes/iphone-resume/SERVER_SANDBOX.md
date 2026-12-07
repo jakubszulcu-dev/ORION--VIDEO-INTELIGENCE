@@ -28,3 +28,11 @@ Internal review of `536e21c282a443a3ac3fa2c1df064cb822629a1a`; no external revie
    - **Synthetic acceptance test:** On two independent instances sharing disposable storage, pause a part writer just before publishing its receipt, commit cancellation on the second instance, then resume the writer. Repeat with a finalizer paused before quarantine publication, and with quarantine committed before cancellation. Verify that after acknowledged cancellation a fresh instance sees a terminal inaccessible upload, rejects stale writes and finalization, and cannot admit a new job. Verify cleanup independently before reporting physical deletion complete.
 
 Next: implement the smallest durable, synthetic-only adapter that can exercise these checkpoints. Keep the public API, real media and worker integration out of this step.
+
+### Synthetic SQLite follow-through
+
+Implemented `durable_upload.py` as a deliberately tiny adapter reusing the existing fixture rules. One SQLite transaction commits receipts and bytes together; cancellation and finalization share the same transaction lock across connections. After a successful completion the same checksum returns the existing result. A cancelled upload remains closed. The database uses wall-clock expiry across process restarts. Use only a disposable database in a private local directory.
+
+Run `python3 -m unittest -v test_server_sandbox test_durable_upload`. Tests force child process exits before and after commit; the caller checks the reopened database and retries. The cancellation tests coordinate independent connections in both orders, including cancellation while a write is already in its transaction. The synthetic bytes are cleared from logical state only; this does not certify physical erasure from SQLite pages or backups, power-loss recovery, or behavior with separate object storage and a real job queue.
+
+Next: validate the contract through a private local HTTP test harness with synthetic bytes and deliberate response drops. The iPhone Site, `main`, and the media worker are unchanged; no real media or deployment is enabled.
