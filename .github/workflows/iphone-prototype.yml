@@ -22,3 +22,5 @@ jobs:
         run: node --test upload-machine.test.mjs demo-flow.test.mjs
       - name: Check browser entry-point syntax
         run: node --check app.mjs
+      - name: Test upload protocol in memory
+        run: python3 -m unittest -v test_server_sandbox
