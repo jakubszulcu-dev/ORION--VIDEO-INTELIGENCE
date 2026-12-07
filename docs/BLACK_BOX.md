@@ -258,3 +258,16 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - No new Gmail alert was found for the current documentation commits; the returned failure notifications refer to older intermediate commits.
 - Sandbox implementation is not complete: no image has been selected/pinned, no runtime adapter exists, and the CLI still invokes FFmpeg/FFprobe on the host. The next implementation gate is to select a maintained base image by digest, build/scan the worker image, then implement and test the OCI adapter. Never claim isolation before real-runtime integration tests pass.
 - The user plans to provide an additional screenshot tomorrow. Continue from this checkpoint; use the screenshot only if it adds requirements or identifies a concrete issue.
+
+
+## Worker image research checkpoint — 2026-12-07 00:38 UTC
+
+- Continued the sandbox design review against current official Docker and Debian documentation.
+- Rootless Docker is preferred where practical because the daemon and containers run in a user namespace. Important compatibility caveat: Docker documents that rootless cgroup resource enforcement requires cgroup v2 with systemd, and AppArmor is unsupported in rootless mode. The runtime adapter must preflight actual enforcement and must not silently downgrade the security profile.
+- Debian Trixie is the worker-image candidate, not yet a locked choice. Debian lists FFmpeg `7:7.1.6-0+deb13u1` in stable-security as of 2026-12-05; the Debian security tracker reports CVE-2026-144456 fixed in 7.1.6 while the Bookworm package line remains vulnerable. Do not base the worker on Bookworm/FFmpeg 5.1.x.
+- No base image digest has been accepted. Public image metadata/search results were stale or inconsistent when opened, so do not copy a digest from a search snippet. Resolve the live OCI manifest in the build pipeline, verify architecture and digest, and pin a dated Debian package snapshot plus the exact FFmpeg/dependency set.
+- Latest research commit at this checkpoint: `89e18d3c12c6ec98549ec343da6b4a6e7432e961`. Its push CI run `47723568869` passed 61 tests in 1.34s and Ruff. PR CI run `47723575713` was still running when this entry was written; do not claim the pair is green until it completes.
+- PR #1 remains open, Draft, unmerged; API snapshot: 107 commits, 21 changed files, 2,199 additions, 1 deletion. Base/main remains `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
+- Gmail search for the current research commit found no new GitHub notification. Previously returned failure notifications belong to older intermediate commits.
+- Next: verify the current OCI base digest from the registry in CI; build a minimal Trixie worker with the security-fixed FFmpeg package and a reproducible package snapshot; scan and record the final image digest; then implement the fail-closed OCI runtime adapter and real integration tests. No host fallback, no network in the local worker, and no yt-dlp until the separate egress gateway is proven.
+- The user plans to send an additional screenshot tomorrow; it is not required to preserve or resume the current repository work.
