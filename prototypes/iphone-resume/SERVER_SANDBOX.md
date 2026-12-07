@@ -16,3 +16,15 @@ From this directory run `python3 -m unittest -v test_server_sandbox` (standard l
 ## What this does not establish
 
 The caller supplies an already authenticated synthetic owner; this does not implement a real owner session. No durable database, transactions across processes, HTTP streaming limits, aggregate user quotas, retention backend or job state is present. Simulated quarantine is not a storage bucket and not connected to FFmpeg. Use this prototype to derive contract tests, not as the production adapter. Never accept actual phone uploads until the isolation and backend release gates pass.
+
+## Round 006 review notes (2026-12-07)
+
+Internal review of `536e21c282a443a3ac3fa2c1df064cb822629a1a`; no external reviewer result, no runtime changes, and neither of these acceptance checks has been run. The current lock and dictionaries are process-local. Do not infer persistence or multi-process safety from the green fixture tests.
+
+1. **Lost response across a restart.** Return a successful chunk response only after both verified bytes and the corresponding confirmation survive a service restart. A receipt must refer to the exact committed bytes; replaying the same part cannot duplicate them. Define replay for successful completion as well: for the same owner and checksum, an already quarantined upload returns its existing confirmed state and does not create another object; a cancelled upload remains closed.
+   - **Synthetic acceptance test:** Against disposable durable storage, stage one known part and drop its response after commit. Restart the service, read status from a separate instance, then retry the same part. Assert a single confirmed part with the exact bytes and correct byte count. Complete, drop that response after commit, restart again, and verify that replay returns the same quarantine result without a duplicate. Repeat with a failure before the chunk commit and assert the part is not confirmed, then can be retried.
+
+2. **Cancellation racing a separate writer/finalizer.** Revocation and the terminal state must be committed before acknowledging cancellation. A late writer or finalizer may finish staging bytes, but must not publish a receipt, quarantine object, or new job after revocation. Keep pending deletion distinct from storage-confirmed deletion; reconcile staged orphans.
+   - **Synthetic acceptance test:** On two independent instances sharing disposable storage, pause a part writer just before publishing its receipt, commit cancellation on the second instance, then resume the writer. Repeat with a finalizer paused before quarantine publication, and with quarantine committed before cancellation. Verify that after acknowledged cancellation a fresh instance sees a terminal inaccessible upload, rejects stale writes and finalization, and cannot admit a new job. Verify cleanup independently before reporting physical deletion complete.
+
+Next: implement the smallest durable, synthetic-only adapter that can exercise these checkpoints. Keep the public API, real media and worker integration out of this step.
