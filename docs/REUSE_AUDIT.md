@@ -164,3 +164,9 @@ No offensive/SSRF exploitation skill, executable script, dependency, model, or c
 - Added root `AGENTS.md` to make project guardrails, verification expectations, third-party skill trust boundaries, and mobile acceptance criteria discoverable to coding agents.
 - Added `docs/MOBILE_PRODUCT_SPEC.md` as the product-level acceptance specification for phone-only use. It defines a resumable upload journey, private quarantine, per-job authorization, isolated worker processing, deletion, cost controls, and a realistic mobile beta gate.
 - These are design and workflow artifacts only; no mobile UI, API, upload, storage, queue, or deployment has been implemented.
+
+
+## Scientific and diagram skill selection decision — 2026-12-07
+
+- Reviewed `experimental-design`, `exploratory-data-analysis`, and `citation-management` from K-Dense-AI. The experimental-design skill expects Python 3.12+, NumPy, pandas, and pydoe; citation-management expects external scholarly APIs and optional credentials. The EDA skill is bounded and privacy-conscious but references a broader script/reference bundle and optional dependencies. None was copied as an incomplete skill. Their relevant reproducibility, held-out evaluation, bounded inspection, and evidence-ledger principles were distilled into `docs/VIDEO_EVALUATION_PROTOCOL.md` without adding runtime dependencies or network calls.
+- Reviewed the MIT Diagram Design skill. It links many required type references, style-guide files, templates, scripts, and assets and includes an onboarding gate. Copying only `SKILL.md` would leave broken references, while vendoring the full 54-type bundle would be disproportionate. It remains a reference for future diagrams; native Mermaid is sufficient for simple internal architecture diagrams now.

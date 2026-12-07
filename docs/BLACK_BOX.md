@@ -330,3 +330,12 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Latest verified code/documentation baseline before these docs-only changes: commit `b378fc23ef4226c2a115556dd70e2a67cbb733c7`, push CI `47786956082` and PR CI `47786966136` both PASS (tests + Ruff).
 - New documentation commit will trigger CI. `main` remains unchanged and PR #1 remains Draft/unmerged.
 - Next engineering work is the fail-closed OCI worker adapter. Do not claim sandboxing until a real pinned image and integration tests prove isolation. The phone-first PWA depends on the worker/API/storage security foundations; it is not yet a running app.
+
+
+## Evaluation protocol checkpoint — 2026-12-07
+
+- Added `docs/VIDEO_EVALUATION_PROTOCOL.md`, applying reproducible experimental-design and bounded-EDA principles without importing unnecessary scientific package dependencies.
+- The protocol defines a versioned media corpus, held-out tests, frame timestamp metrics, evidence traceability, security/privacy gates, and mobile upload usability metrics.
+- It explicitly distinguishes the existing synthetic smoke tests from a representative benchmark; no broad accuracy claim is made.
+- Scientific Agent Skills review: experimental-design and EDA content is relevant as methodology, but the inspected experimental-design skill requires a separate Python 3.12+/NumPy/pandas/pydoe environment; the EDA skill's scripts and references form a larger bundle. No unnecessary dependency or incomplete skill bundle was copied. The current protocol captures the useful evaluation principles in project-native documentation.
+- Diagram Design remains an optional reference. Its full skill expects a large linked reference/assets bundle and a style-guide onboarding gate; it was not copied partially because that would create a broken/incomplete installation. Use native Mermaid for simple architecture diagrams until a complete selective bundle is justified.
