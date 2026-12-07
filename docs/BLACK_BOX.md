@@ -271,3 +271,25 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Gmail search for the current research commit found no new GitHub notification. Previously returned failure notifications belong to older intermediate commits.
 - Next: verify the current OCI base digest from the registry in CI; build a minimal Trixie worker with the security-fixed FFmpeg package and a reproducible package snapshot; scan and record the final image digest; then implement the fail-closed OCI runtime adapter and real integration tests. No host fallback, no network in the local worker, and no yt-dlp until the separate egress gateway is proven.
 - The user plans to send an additional screenshot tomorrow; it is not required to preserve or resume the current repository work.
+
+
+## Third-party reuse and mobile-first direction — 2026-12-07
+
+The user approved an audit and selective reuse of six repositories. The detailed file-level findings, license constraints, selected defensive skills, mobile-first product direction, and release gates are recorded in `docs/REUSE_AUDIT.md`.
+
+- Adopt the CC0 harness checklist concepts and selectively distill Apache-2.0 defensive skills (container hardening, indirect prompt injection, privacy assessment), preserving all required notices.
+- Use MIT Diagram Design selectively for internal architecture/security diagrams.
+- Do not embed Agent Memory MCP source: it is GPL-3.0 and requires a separate compatibility/distribution decision. It is not suitable as a required iPhone-side runtime.
+- Defer Browser Use runtime/cloud use; consider only local QA without paid credits or user-data transfer.
+- Scientific Agent Skills are research references only; the inspected image-generation skill requires an OpenRouter API key and paid API calls, so it is excluded from the default product.
+- New product requirement: phone-first PWA for users without computers. Video processing runs in an isolated backend worker; phone is a thin client. Uploads are explicit, resumable, private, bounded, and deletable. No hidden cloud transfer or paid provider calls.
+- No production backend, PWA, upload API, queue, storage, public hosting, or mobile UI has been implemented by this documentation checkpoint.
+- No project-wide license has been selected. Do not copy third-party files into the product without recording exact source commit, path, license, required notices, and modifications.
+- This audit is documentation/design only. No packages installed, no remote scripts run, no paid services enabled, no credentials transferred, and no user media uploaded.
+
+Current GitHub verification at 2026-12-07 08:52 UTC:
+- `bootstrap/v1` head: `0f5aeb910f6114d396b1c2df004a1f70bac5d26e`.
+- `main` head: `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f` (unchanged).
+- PR #1 remains open, Draft, unmerged; head matches `bootstrap/v1`.
+- Push CI run `47723698019` and PR CI run `47723702303` for `0f5aeb9` both completed successfully. Push job steps for tests and lint passed.
+- Gmail search for an exact notification about `0f5aeb9` returned no matching thread. Broader Gmail results contained failed runs for older historical commits; do not attribute those failures to the current head.

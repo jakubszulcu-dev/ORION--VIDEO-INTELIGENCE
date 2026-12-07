@@ -52,3 +52,16 @@ This design is not implemented yet; the CLI remains local-only. See ADR-008 for 
 ## Local media sandbox boundary (required, not implemented)
 
 The current CLI still invokes FFmpeg/FFprobe as host subprocesses. Before hostile-media processing is considered hardened, route these calls through the fail-closed OCI worker specified in `docs/MEDIA_SANDBOX.md`. The worker has no network and receives only an exact read-only source mount and, for extraction, a per-run writable output mount. It uses an immutable image digest, non-root identity, read-only root, dropped capabilities, no-new-privileges, seccomp/MAC, and explicit resource limits. Missing runtime or failed controls must stop processing; host fallback is forbidden. This local worker is deliberately separate from the future downloader/egress gateway.
+
+
+## Mobile-first product delivery model (planned, not implemented)
+
+The end-user product is intended to work from a phone without requiring a desktop, terminal, Python, or local FFmpeg installation. The planned client is a responsive web application / installable PWA. It submits bounded jobs to an authenticated API, uploads media resumably to private quarantine storage, receives job progress, and reads timestamped evidence and reports through an ownership-checked result API.
+
+`Phone/PWA -> API -> resumable upload -> private quarantine storage -> queue -> isolated no-network media worker -> evidence/results API -> PWA`
+
+The phone is a thin client; all media probing and processing runs in the isolated backend worker. The client must never receive worker credentials, broad storage credentials, or unrestricted object URLs. Every job read, cancel, retry, and delete operation must verify ownership. Uploads and derived artifacts require explicit retention and deletion controls. Logs must not contain media, secrets, captions, or signed URLs.
+
+Mobile requirements include resumable uploads over interrupted/slow connections, clear progress and cancellation, accessible touch-first screens, compact previews, low-bandwidth status updates, and downloadable reports. Resource and cost admission limits must be enforced before accepting work (file size, duration, queue depth, concurrency, CPU, memory, wall clock, output size, and storage TTL). Paid model/provider processing remains opt-in and clearly disclosed. A free entry tier may be offered only within explicit infrastructure quotas; unlimited free video processing must not be promised.
+
+This is a product direction, not implemented functionality. Before public launch, require authorization/tenant-isolation tests, private storage, deletion/retention verification, upload interruption tests, mobile browser QA, and an independent review of API, storage, worker, and deployment security. See `docs/REUSE_AUDIT.md` for the adoption and licensing record.
