@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from orion_video.media import MediaToolError, _run_ffmpeg_bounded, extract_frames, probe_media
+from orion_video.media import MediaToolError, _run_ffmpeg_bounded, _run_ffprobe_bounded, extract_frames, probe_media
 from orion_video.models import MediaInfo
 
 
@@ -123,7 +123,7 @@ def test_probe_uses_restricted_protocols_and_limited_metadata(tmp_path):
     with (
         patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
         patch(
-            "orion_video.media.subprocess.run",
+            "orion_video.media._run_ffprobe_bounded",
             return_value=subprocess.CompletedProcess(
                 [], 0, stdout=json.dumps(payload), stderr=""
             ),
@@ -212,7 +212,7 @@ def test_probe_rejects_oversized_or_invalid_video_dimensions(tmp_path, width, he
     with (
         patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
         patch(
-            "orion_video.media.subprocess.run",
+            "orion_video.media._run_ffprobe_bounded",
             return_value=subprocess.CompletedProcess(
                 [], 0, stdout=json.dumps(payload), stderr=""
             ),
@@ -229,7 +229,7 @@ def test_probe_accepts_video_at_pixel_limit(tmp_path):
     with (
         patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
         patch(
-            "orion_video.media.subprocess.run",
+            "orion_video.media._run_ffprobe_bounded",
             return_value=subprocess.CompletedProcess(
                 [], 0, stdout=json.dumps(payload), stderr=""
             ),
@@ -253,7 +253,7 @@ def test_probe_rejects_oversized_secondary_video_stream(tmp_path):
     with (
         patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
         patch(
-            "orion_video.media.subprocess.run",
+            "orion_video.media._run_ffprobe_bounded",
             return_value=subprocess.CompletedProcess(
                 [], 0, stdout=json.dumps(payload), stderr=""
             ),
@@ -279,7 +279,7 @@ def test_probe_rejects_malformed_metadata_structure(tmp_path, payload):
     with (
         patch("orion_video.media._tool", return_value="/usr/bin/ffprobe"),
         patch(
-            "orion_video.media.subprocess.run",
+            "orion_video.media._run_ffprobe_bounded",
             return_value=subprocess.CompletedProcess(
                 [], 0, stdout=json.dumps(payload), stderr=""
             ),
@@ -381,8 +381,6 @@ def test_ffprobe_stdout_limit_is_enforced(tmp_path):
         patch("orion_video.media.subprocess.Popen", side_effect=FakeProcess),
         pytest.raises(MediaToolError, match="metadata output exceeds"),
     ):
-        from orion_video.media import _run_ffprobe_bounded
-
         _run_ffprobe_bounded(["ffprobe"], 5)
 
 
