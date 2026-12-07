@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from orion_video.oci_preflight import WorkerPreflightError
+from orion_video.selinux_label import parse_private_categories
 from scripts.fedora_mcs import (
-    categories,
     create_args,
     main,
     require_peer_denial,
@@ -44,7 +44,7 @@ class TestFedoraMcs(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "do not match"):
             verify_pair((a, b), (fb, fa))
         with self.assertRaisesRegex(RuntimeError, "private MCS"):
-            categories("system_u:system_r:container_t:s0", "container_t")
+            parse_private_categories("system_u:system_r:container_t:s0", "container_t")
 
     def test_missing_peer_or_runtime_failure_cannot_pass_as_denial(self):
         require_peer_denial(CompletedProcess([], 1, "", "cat: /orion-peer: Permission denied\n"))

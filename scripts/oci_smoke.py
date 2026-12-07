@@ -22,6 +22,8 @@ from orion_video.oci_preflight import (
     preflight_local_host,
     verify_cgroup_limits,
 )
+from orion_video.selinux_label import LabelError, parse_private_categories
+
 
 _PODMAN = ["/usr/bin/podman", "--remote=false"]
 _PLACEHOLDER = "registry.invalid/orion/ci@sha256:" + "0" * 64
@@ -188,11 +190,12 @@ def main(image_id_path: Path, *, fedora: bool = False) -> None:
             or ("selinux" in host.security_modules and ":container_t:" in label)
         )
         if fedora:
-            enforced = (
-                "selinux" in host.security_modules
-                and re.fullmatch(r"[^:\\n]+:[^:\\n]+:container_t:s0:c[0-9]+,c[0-9]+", label)
-                is not None
-            )
+            require("selinux" in host.security_modules, "SELinux is not enabled for Podman.")
+            try:
+                parse_private_categories(label, "container_t")
+            except LabelError as exc:
+                raise RuntimeError(f"Unverified diagnostic SELinux label: {label[:120]!r}") from exc
+            enforced = True
         require(enforced, "An enforced container LSM label was not observed.")
         verify_cgroup_limits(
             cpu_max=facts["cpu.max"], memory_max=facts["memory.max"],
@@ -201,7 +204,7 @@ def main(image_id_path: Path, *, fedora: bool = False) -> None:
         require((canary_dir / "canary").read_bytes() == b"x", "Output mount was not writable.")
         require(hashlib.sha256(source.read_bytes()).digest() == digest, "Input changed.")
         if fedora:
-            print(f"Observed worker process label: {label}")
+            print(f"Observed worker process label: {label.removesuffix(chr(0))}")
         print("PASS: effective security, host-loopback isolation, binds, UID and cgroup limits")
 
         probe = bind_plan(plan_probe(_PLACEHOLDER, source))

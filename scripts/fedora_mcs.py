@@ -14,27 +14,18 @@ from subprocess import CompletedProcess, SubprocessError
 
 from orion_video.fedora_readiness import host_readiness
 from orion_video.oci_plan import plan_probe
+from orion_video.selinux_label import parse_private_categories
 from scripts.oci_smoke import _PLACEHOLDER, podman, private_synthetic_binds, require
 
 _PEER = "/orion-peer"
 _MARKERS = ("ORION generated fixture A\n", "ORION generated fixture B\n")
 
 
-def categories(label: str, expected_type: str) -> frozenset[int]:
-    match = re.fullmatch(r"[^:\n]+:[^:\n]+:([a-z_]+):s0:c([0-9]{1,4}),c([0-9]{1,4})",
-                         label.strip("\x00\n "))
-    if match is None or match[1] != expected_type:
-        raise RuntimeError(f"No private MCS pair observed for {expected_type}.")
-    pair = frozenset((int(match[2]), int(match[3])))
-    require(len(pair) == 2, "Expected two distinct MCS categories.")
-    return pair
-
-
 def verify_pair(
     processes: tuple[str, str], files: tuple[str, str],
 ) -> None:
-    a, b = (categories(label, "container_t") for label in processes)
-    fa, fb = (categories(label, "container_file_t") for label in files)
+    a, b = (parse_private_categories(label, "container_t") for label in processes)
+    fa, fb = (parse_private_categories(label, "container_file_t") for label in files)
     require(a != b, "The two live containers share an MCS label.")
     require((a, b) == (fa, fb), "Private file labels do not match their own containers.")
 

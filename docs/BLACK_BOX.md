@@ -3,6 +3,27 @@
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
 
+## FFmpeg diagnostic image built; SELinux smoke stopped — 2026-12-07
+
+- Corrected the offline APT path behavior; the disposable Fedora 45 guest built
+  a diagnostic image from the verified Debian base and 207 packages, with FFmpeg
+  `7:7.1.6-0+deb13u1`. Build exit 0. Local image ID
+  `sha256:26362fe12c4adffd8e744818f1525b3d2b4bf6e575a81ce8e3e9e83930ad361e`.
+  This recipe and image are not the published/CI candidate; no image was published.
+- The smoke exited 1 with “An enforced container LSM label was not observed.”
+  It did not reach FFprobe, frame extraction, or final two-container checks on that
+  image. The old diagnostic did not print raw label bytes, so their exact form
+  in this run is unverified. Fedora preflight and the earlier bare-base MCS result
+  still stand, but neither proves the new image's isolation.
+- On this diagnostic branch: accept the kernel's optional single terminal NUL and
+  an exact two-item MCS range; require the correct type and exactly two valid
+  categories, keep enforcing host checks, and log a bounded escaped label if
+  rejected. Seven focused unit tests passed. Next runtime run must show actual
+  checks on the FFmpeg image; don't change production settings or accept real media.
+  [Linux SELinux context formatting](https://raw.githubusercontent.com/torvalds/linux/master/security/selinux/ss/services.c).
+
+
+
 ## Frame-output acceptance prerequisite — 2026-12-07
 
 - Added `frame_packets.index_packets`: parses the fixed FFmpeg 7.1 MPJPEG wrapper
