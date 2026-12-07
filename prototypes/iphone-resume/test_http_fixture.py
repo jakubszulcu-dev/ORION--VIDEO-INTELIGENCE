@@ -97,6 +97,56 @@ class HttpUploadTest(unittest.TestCase):
             self.assertEqual(self.call(port, "DELETE", path)[0], 200)
             self.assertEqual(self.call(port, "GET", job_path + "/results")[0], 409)
 
+    def test_fetch_client_reopens_job_by_id_and_reads_synthetic_report(self):
+        lost = set()
+        lock = Lock()
+
+        def drop(verb, target):
+            with lock:
+                if verb == "POST" and target == "/v1/jobs" and target not in lost:
+                    lost.add(target)
+                    return True
+            return False
+
+        def node(program, port, *args):
+            run = subprocess.run(
+                ["node", "--input-type=module", "-e", program, f"http://127.0.0.1:{port}",
+                 self.owner, *args],
+                capture_output=True, text=True, timeout=15, check=False,
+            )
+            self.assertEqual(run.returncode, 0, run.stderr)
+            return json.loads(run.stdout)
+
+        submit = """
+            import {startSyntheticJob} from './synthetic-http-client.mjs';
+            const [base, identity, sha256, s1, s2] = process.argv.slice(1);
+            const parts = [[97,98,99,100],[101,102]].map((values, i) => ({
+                bytes: new Uint8Array(values), sha256: [s1,s2][i]
+            }));
+            console.log(JSON.stringify(await startSyntheticJob({
+                base, identity, sha256, parts, key: 'one-synthetic-job'
+            })));
+        """
+        reopen = """
+            import {syntheticJobAccess} from './synthetic-http-client.mjs';
+            const [base, identity, jobId] = process.argv.slice(1);
+            const job = syntheticJobAccess({base, identity, jobId});
+            console.log(JSON.stringify({status: await job.status(), report: await job.report()}));
+        """
+        jobs = SyntheticJobs(DurableUploadSandbox(self.path))
+        with self.server(drop, jobs=jobs) as port:
+            job = node(submit, port, self.sha, digest(self.first), digest(self.second))
+            self.assertEqual(job["state"], "queued")
+            self.assertEqual(lost, {"/v1/jobs"})
+        jobs = SyntheticJobs(DurableUploadSandbox(self.path))
+        self.assertEqual(jobs.claim(), job["id"])
+        self.assertIsNone(jobs.claim())
+        jobs.finish(job["id"])
+        with self.server(jobs=jobs) as port:
+            result = node(reopen, port, job["id"])
+        self.assertEqual(result["status"], {**job, "state": "succeeded"})
+        self.assertEqual(result["report"], {"sample": True, "bytes": 6, "analysis": "not_performed"})
+
     def test_disconnect_resume_after_server_reopens_database(self):
         with self.server(lambda method, path: method == "PUT") as port:
             path, token = self.start(port)

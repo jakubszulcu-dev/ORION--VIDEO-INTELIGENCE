@@ -62,3 +62,9 @@ have not been connected to this local server. Follow the project acceptance
 checklist before using a real file.
 
 Local command: `python3 -m unittest -v test_server_sandbox test_durable_upload test_http_fixture test_synthetic_jobs`.
+
+The Fetch client also submits a verified fixture with a stable idempotency key and
+can reopen the same job by ID. The integration test loses the initial job response,
+reopens both the SQLite service and the Fetch client, and reads only the marked
+example report. It is still a loopback test in Node; Safari and the hosted service
+are not connected and no FFmpeg is invoked by this client.
