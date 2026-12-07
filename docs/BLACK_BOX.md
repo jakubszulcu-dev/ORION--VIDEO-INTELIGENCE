@@ -9,11 +9,11 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Initial repository contained only `README.md`.
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
-- PR remains draft and unmerged; `main` has not been changed. PR API snapshot at 23:40 UTC: 90 commits, 20 changed files, 1,664 additions, 1 deletion; no reviews or review comments.
-- Latest verified CI commit: `67bc3e6bdf8b09cb9087718d75c65e26738b63ea`.
-- CI runs `47717551194` (push) and `47717555252` (PR) completed successfully; 57 tests passed and Ruff passed.
+- PR remains draft and unmerged; `main` has not been changed. PR API snapshot at 2026-12-07 00:22 UTC: 99 commits, 20 changed files, 2,024 additions, 1 deletion.
+- Latest verified CI commit: `cf9b291d707ebb6c25af1c9c1eb8512b013a0d13`.
+- CI runs `47721819880` (push) and `47721827054` (PR) completed successfully; 61 tests passed and Ruff passed.
 - Audit snapshot before the audit-only commit: the 100 most recent workflow runs contained 42 successes and 58 failures. Those failures are historical intermediate commits; the current head has two successful runs. Do not describe the entire run history as green.
-- Latest verified code-bearing commit: `67bc3e6bdf8b09cb9087718d75c65e26738b63ea`; `main` remains unchanged at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
+- Latest verified code-bearing commit: `53dfb98822f0d94850555eda9e00caf972215c39`; latest branch head is `cf9b291d707ebb6c25af1c9c1eb8512b013a0d13`. `main` remains unchanged at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
 - GitHub reports `protected=false` for both `main` and `bootstrap/v1`; branch protection/required status checks are not configured.
 - Earlier Phase 1 baseline run `47691962533` and PR run `47691964908` passed with 20 tests; these are historical baseline results, not the current test count.
 - CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
@@ -181,14 +181,14 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Follow-up stream-selection review found that checking only the first FFprobe video stream could miss a larger secondary stream selected by FFmpeg. Updated admission checks to validate every video stream and fail closed on missing/invalid dimensions; added a regression test for an oversized secondary stream.
 
 
-## Latest verified checkpoint — 2026-12-06 23:40 UTC
+## Latest verified checkpoint — 2026-12-07 00:22 UTC
 
-- Commit `67bc3e6bdf8b09cb9087718d75c65e26738b63ea` includes the source-URL whitespace correction and fail-closed validation of FFprobe JSON structure.
-- Push CI run `47717551194` and PR CI run `47717555252` both completed successfully.
-- Verified test output: 57 passed; Ruff reported all checks passed.
-- PR #1 remains open and Draft; the latest code-bearing commit is `67bc3e6`. `main` remains unchanged at `3c2f54e`.
-- Local input ceiling: 2 GiB. Maximum frame dimensions: 33,177,600 pixels per video stream.
-- Remaining resource risks: aggregate extracted-frame output bytes and FFprobe stdout are not yet hard-capped; FFmpeg/FFprobe are not yet OS/container filesystem-isolated.
+- Latest branch head `cf9b291d707ebb6c25af1c9c1eb8512b013a0d13` contains the bounded FFprobe output implementation, its tests, and import formatting correction. Latest code-bearing commit is `53dfb98822f0d94850555eda9e00caf972215c39`.
+- Push CI run `47721819880` and PR CI run `47721827054` both completed successfully: 61 passed; Ruff reported all checks passed.
+- The first CI attempt for the FFprobe cap failed because legacy probe tests still mocked `subprocess.run` rather than the new bounded runner. Updated those mocks; the next run passed all 61 tests but Ruff flagged import formatting, which was corrected. No `noqa` suppression was added.
+- PR #1 remains open and Draft; it is not merged. PR snapshot: 99 commits, 20 changed files, 2,024 additions, 1 deletion. `main` remains unchanged at `3c2f54e`.
+- Implemented local resource ceilings: input file 2 GiB; per-video-stream frame size 33,177,600 pixels; extracted frame output 512 MiB; FFmpeg stderr 8 MiB; FFprobe stdout 4 MiB and stderr 1 MiB.
+- Remaining local-media risk: FFmpeg/FFprobe still lack OS/container filesystem, CPU, memory, process, and network isolation. Network downloading remains disabled.
 
 
 ## Documentation consistency correction — 2026-12-06
@@ -224,3 +224,14 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Added regression tests for FFprobe stdout and stderr limit enforcement.
 - Updated the security baseline, threat model, and phase checklist to match implemented output ceilings.
 - Remaining major local-media security gap: FFmpeg/FFprobe still run without OS/container filesystem, CPU, memory, and process isolation. This is the next focus. URL downloading remains disabled.
+
+
+## Stream interruption recovery — 2026-12-07
+
+- On resume, read the complete Black Box and verified live GitHub state rather than relying on stale remembered values.
+- Found that the checkpoint at 23:40 UTC did not record later commits and incorrectly described frame-output and FFprobe output caps as missing. Current code already enforced a 512 MiB frame-output cap and 8 MiB FFmpeg stderr cap; the log and threat model were corrected.
+- Added hard-bounded FFprobe subprocess capture: 4 MiB stdout and 1 MiB stderr, with process termination on limit breach and typed errors.
+- Added tests for both FFprobe output limits; final verified CI is 61 passed and Ruff PASS on push and PR.
+- CI debugging sequence: 53dfb98 failed because the old tests patched subprocess.run after the implementation moved to _run_ffprobe_bounded; corrected in 37e1b88. That commit passed 61 tests but Ruff rejected the long import statement; formatted in cf9b291, where both CI workflows passed.
+- Current branch head: cf9b291d707ebb6c25af1c9c1eb8512b013a0d13. Current PR #1 remains Draft/open and unmerged. main remains 3c2f54ed1ed699ae381f00bee41d1e45a7c4222f.
+- Next work item: implement and test an OS/container media worker with explicit CPU, memory, process, filesystem, and network restrictions. Do not silently fall back to host execution if the sandbox runtime is unavailable. Keep URL download disabled until the separate egress gateway is implemented and reviewed.
