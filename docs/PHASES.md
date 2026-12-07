@@ -53,7 +53,9 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 ## Phase 5 — Hardening
 - [x] Initial working threat model documented in `docs/THREAT_MODEL.md`.
 - [ ] Independent security review and sandbox verification.
-- [ ] Implement the local FFmpeg/FFprobe worker per `docs/MEDIA_SANDBOX.md`, including CPU, memory, PID, filesystem, and network isolation; fail closed if unavailable.\n- [ ] Verify container image provenance/digest, runtime profile, cancellation, and cleanup with real integration tests.\n- [ ] Add rate limits and audit logs before exposing a service.
+- [ ] Implement the local FFmpeg/FFprobe worker per `docs/MEDIA_SANDBOX.md`, including CPU, memory, PID, filesystem, and network isolation; fail closed if unavailable.
+- [ ] Verify container image provenance/digest, runtime profile, cancellation, and cleanup with real integration tests.
+- [ ] Add rate limits and audit logs before exposing a service.
 - [ ] Reproducible packaging and end-to-end tests.
 
 
