@@ -2,6 +2,16 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## Hosted-runner outcome — 2026-12-07
+
+- OCI smoke run [47805087077](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/47805087077)
+  on `970ccd8` called real rootless Podman. The preflight rejected the runner because
+  Podman reported neither AppArmor nor SELinux; image build and container smoke steps
+  did not run. This is a fail-closed result, not a passed isolation test.
+- Reordered the diagnostic so the public-package build can produce separate evidence
+  before the isolation gate. The gate remains mandatory before starting the media
+  container. Do not waive it to obtain a green CI result.
+
 ## Latest checkpoint — 2026-12-07, synthetic OCI smoke test
 
 - Started from `2c32cf7c8cbe901bd6cbbac563f829fc7665c211` after review identified

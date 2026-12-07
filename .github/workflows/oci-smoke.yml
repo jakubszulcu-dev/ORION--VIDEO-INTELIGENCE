@@ -17,9 +17,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check rootless Podman capabilities
-        run: |
-          PYTHONPATH=src python3 -c 'from orion_video.oci_preflight import preflight_local_host; print(preflight_local_host())'
       - name: Build candidate from pinned Debian snapshot
         run: |
           /usr/bin/podman --remote=false build --platform linux/amd64 \
@@ -31,6 +28,9 @@ jobs:
             --cap-drop=ALL --security-opt=no-new-privileges \
             --entrypoint=/usr/bin/dpkg-query "$(cat "$RUNNER_TEMP/orion-worker.iid")" \
             -W -f='${Package}\t${Version}\n'
+      - name: Check rootless Podman capabilities
+        run: |
+          PYTHONPATH=src python3 -c 'from orion_video.oci_preflight import preflight_local_host; print(preflight_local_host())'
       - name: Verify isolation and smoke-test worker
         env:
           PYTHONPATH: src
