@@ -88,8 +88,8 @@ class TestFedoraSmoke(unittest.TestCase):
                   side_effect=WorkerPreflightError("No enforcing SELinux")),
             patch("scripts.oci_smoke.preflight_local_host") as preflight,
             patch("scripts.oci_smoke.run_container") as run,
+            self.assertRaisesRegex(WorkerPreflightError, "No enforcing SELinux"),
         ):
-            with self.assertRaisesRegex(WorkerPreflightError, "No enforcing SELinux"):
-                main(self.temp / "missing.iid", fedora=True)
+            main(self.temp / "missing.iid", fedora=True)
         preflight.assert_not_called()
         run.assert_not_called()
