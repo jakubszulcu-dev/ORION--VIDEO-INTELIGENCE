@@ -83,6 +83,13 @@ Before exposing an API: require authentication, authorization, rate limits, requ
 - Local input files larger than 2 GiB are rejected before FFprobe starts.
 - Video streams with invalid/non-positive dimensions or more than 33,177,600 decoded pixels per frame are rejected.
 - These checks reduce accidental and adversarial resource use but do not replace OS-level CPU, memory, filesystem, and process isolation.
-- Aggregate extracted-frame bytes and FFprobe stdout are not yet hard-capped; those remain explicit residual risks.
+- Aggregate extracted-frame output is capped at 512 MiB; FFmpeg stderr at 8 MiB; FFprobe stdout at 4 MiB and stderr at 1 MiB. These application-level ceilings do not replace OS/container isolation.
 - The pixel ceiling is checked against every video stream reported by FFprobe, not only the first stream selected for metadata display.
 - FFprobe JSON output structure is validated before stream and format fields are accessed; malformed metadata fails with a typed MediaToolError.
+
+
+## Local media worker sandbox — required, not yet implemented
+
+See `docs/MEDIA_SANDBOX.md` for the implementation and verification contract. The current CLI still runs FFmpeg/FFprobe directly on the host. Protocol restriction to `file` blocks network protocols but does not prevent local filesystem reads or native parser exploitation.
+
+The future local worker must have no network, a read-only root, a non-root identity, no capabilities, no-new-privileges, seccomp/MAC enforcement, explicit CPU/memory/PID/file/tmp limits, and only the exact input (read-only) plus per-run output (read-write) mounts. It must use an immutable image digest and fail closed if the runtime or any required control is unavailable. No host execution fallback is permitted. Container isolation is defense in depth, not a VM; kernel/runtime vulnerabilities remain residual risks.

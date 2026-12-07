@@ -235,3 +235,14 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - CI debugging sequence: 53dfb98 failed because the old tests patched subprocess.run after the implementation moved to _run_ffprobe_bounded; corrected in 37e1b88. That commit passed 61 tests but Ruff rejected the long import statement; formatted in cf9b291, where both CI workflows passed.
 - Current branch head: cf9b291d707ebb6c25af1c9c1eb8512b013a0d13. Current PR #1 remains Draft/open and unmerged. main remains 3c2f54ed1ed699ae381f00bee41d1e45a7c4222f.
 - Next work item: implement and test an OS/container media worker with explicit CPU, memory, process, filesystem, and network restrictions. Do not silently fall back to host execution if the sandbox runtime is unavailable. Keep URL download disabled until the separate egress gateway is implemented and reviewed.
+
+
+## Sandbox recovery checkpoint — 2026-12-07 00:31 UTC
+
+- Re-read the handoff log after the conversation stream was interrupted, then re-queried the live branch, PR, Actions runs, and Gmail notifications. The latest branch head at the start of this work was `f6fdd1ec68c72f3be2f4187b8507883e76f33706`; PR #1 was open/Draft/unmerged, and `main` remained at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
+- The current push run `47722062009` and PR run `47722066869` both completed successfully. The PR job log explicitly confirms 61 passed in 1.07s and Ruff: all checks passed.
+- The prior log contained stale statements saying aggregate frame output and FFprobe stdout were unbounded. Current implementation already caps frame output at 512 MiB, FFmpeg stderr at 8 MiB, FFprobe stdout at 4 MiB, and FFprobe stderr at 1 MiB. Security documentation is being reconciled to the implementation.
+- Next focus is the local FFmpeg/FFprobe OS/container worker. A new design baseline is being recorded before implementation: OCI runtime, immutable image digest, no network, read-only root, non-root UID, dropped capabilities, no-new-privileges, bounded CPU/memory/PIDs/files/tmp, exact read-only input mount, exact per-run writable output mount, bounded logs, hard timeout, and fail-closed behavior.
+- No worker code or sandbox image is implemented at this checkpoint. The current CLI still launches media tools on the host; do not describe the project as sandboxed. No host-execution fallback is acceptable once the sandbox adapter becomes mandatory.
+- URL downloading remains disabled. The local worker must have no network; the downloader and its egress gateway are separate future components governed by ADR-007/008.
+- The user said they will provide an additional screenshot tomorrow; continue from repository state without blocking on it unless it contains new requirements.

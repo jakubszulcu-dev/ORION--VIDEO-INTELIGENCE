@@ -53,5 +53,18 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 ## Phase 5 — Hardening
 - [x] Initial working threat model documented in `docs/THREAT_MODEL.md`.
 - [ ] Independent security review and sandbox verification.
-- [ ] OS/container CPU, memory, process, and filesystem isolation; rate limits and audit logs.
+- [ ] Implement the local FFmpeg/FFprobe worker per `docs/MEDIA_SANDBOX.md`, including CPU, memory, PID, filesystem, and network isolation; fail closed if unavailable.\n- [ ] Verify container image provenance/digest, runtime profile, cancellation, and cleanup with real integration tests.\n- [ ] Add rate limits and audit logs before exposing a service.
 - [ ] Reproducible packaging and end-to-end tests.
+
+
+## Local media sandbox implementation gate
+
+- [ ] Select and pin a maintained minimal worker base image by digest.
+- [ ] Build and scan a reproducible FFmpeg/FFprobe image; record SBOM and final digest.
+- [ ] Implement an OCI runtime adapter with no-network, read-only-root, non-root, dropped-capability, no-new-privileges, seccomp/MAC, and explicit resource limits.
+- [ ] Mount only the exact input file read-only and the per-run output directory read-write; never mount the user's home, workspace, runtime socket, or credentials.
+- [ ] Enforce fail-closed startup and container-level cancellation; no host-process fallback.
+- [ ] Add unit and real-runtime integration tests for isolation, limits, timeout, output, and cleanup.
+- [ ] Complete independent review before declaring hostile-media processing safe.
+
+**Current status:** design only. The existing CLI still executes FFmpeg/FFprobe on the host; sandboxing is not yet implemented.

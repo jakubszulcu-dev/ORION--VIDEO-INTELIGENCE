@@ -47,3 +47,8 @@ The downloader must execute inside an isolated worker with no direct egress. A d
 The worker's network policy must make proxy bypass impossible at the OS/container layer. This is required because downloader-level proxy settings can be overridden per request and no-proxy rules can exempt destinations. Redirects, extractor-generated requests, manifests, CDN hosts, and media segments must all use the same enforced gateway. Unknown hosts fail closed.
 
 This design is not implemented yet; the CLI remains local-only. See ADR-008 for acceptance criteria.
+
+
+## Local media sandbox boundary (required, not implemented)
+
+The current CLI still invokes FFmpeg/FFprobe as host subprocesses. Before hostile-media processing is considered hardened, route these calls through the fail-closed OCI worker specified in `docs/MEDIA_SANDBOX.md`. The worker has no network and receives only an exact read-only source mount and, for extraction, a per-run writable output mount. It uses an immutable image digest, non-root identity, read-only root, dropped capabilities, no-new-privileges, seccomp/MAC, and explicit resource limits. Missing runtime or failed controls must stop processing; host fallback is forbidden. This local worker is deliberately separate from the future downloader/egress gateway.

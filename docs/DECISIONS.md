@@ -68,3 +68,18 @@ The required v1 design is a defense-in-depth egress boundary:
 6. Before enabling the adapter, add integration tests proving that direct sockets and proxy-bypass attempts cannot escape, redirects to loopback/private/link-local/reserved IPv4 or IPv6 are blocked, DNS rebinding cannot change the connected IP, and manifest/segment destinations are checked.
 
 Until this boundary is implemented and independently reviewed, URL acquisition remains disabled. A normal HTTP/SOCKS proxy configured inside yt-dlp is insufficient.
+
+
+## ADR-009 — Local media parsing must run in a fail-closed isolated worker
+
+**Status:** Accepted
+
+FFmpeg and FFprobe parse complex, attacker-controlled media. Restricting FFmpeg protocols to `file` prevents network fetches through local manifests but does not confine filesystem access, CPU, memory, process creation, or parser vulnerabilities. The current host-process implementation is therefore suitable only for controlled local use, not a claim of safe hostile-media isolation.
+
+Before the local media pipeline is treated as hardened, execute both tools in a dedicated OCI worker with no network, read-only root filesystem, fixed non-root UID/GID, all capabilities dropped, no-new-privileges, seccomp/MAC controls, and explicit CPU, memory, swap, PID, file-descriptor, tmpfs, and wall-clock limits. Mount only the exact source file read-only and the per-run frame directory read-write. Require an immutable worker image digest, bounded host-side output capture, reliable container termination, and cleanup limited to the run directory.
+
+The worker must fail closed when the runtime, image, or any required isolation feature is missing. It must never fall back to host FFmpeg/FFprobe execution. Prefer rootless Podman or rootless Docker; assess the runtime daemon and host kernel as part of the trusted computing base. An OCI container is not a virtual machine and does not eliminate kernel escape risk.
+
+The worker is local-only and must have no network. URL acquisition remains a separate component governed by ADR-007 and ADR-008; do not add yt-dlp or network egress to this worker.
+
+Acceptance criteria and test matrix are maintained in `docs/MEDIA_SANDBOX.md`. This ADR is a design decision; implementation and verification are still pending.
