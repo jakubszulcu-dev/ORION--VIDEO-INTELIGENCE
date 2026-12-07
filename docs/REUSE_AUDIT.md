@@ -170,3 +170,19 @@ No offensive/SSRF exploitation skill, executable script, dependency, model, or c
 
 - Reviewed `experimental-design`, `exploratory-data-analysis`, and `citation-management` from K-Dense-AI. The experimental-design skill expects Python 3.12+, NumPy, pandas, and pydoe; citation-management expects external scholarly APIs and optional credentials. The EDA skill is bounded and privacy-conscious but references a broader script/reference bundle and optional dependencies. None was copied as an incomplete skill. Their relevant reproducibility, held-out evaluation, bounded inspection, and evidence-ledger principles were distilled into `docs/VIDEO_EVALUATION_PROTOCOL.md` without adding runtime dependencies or network calls.
 - Reviewed the MIT Diagram Design skill. It links many required type references, style-guide files, templates, scripts, and assets and includes an onboarding gate. Copying only `SKILL.md` would leave broken references, while vendoring the full 54-type bundle would be disproportionate. It remains a reference for future diagrams; native Mermaid is sufficient for simple internal architecture diagrams now.
+
+
+## Complete source revision manifest — 2026-12-07 09:16 UTC
+
+The following branch heads were resolved from GitHub during this review. For copied content, the exact copy-time revisions above remain authoritative; for evaluation-only repositories, these are the revisions inspected during the audit.
+
+| Repository | Reviewed revision | License | Disposition |
+|---|---|---|---|
+| `adamrdrew/agent-memory-mcp` | `beaa5d9b1946b31ade0178ff8dd8d9680cad6ae3` | GPL-3.0 | Not vendored; keep separate pending product-license decision |
+| `ai-boost/awesome-harness-engineering` | `247a329c35218d6127df4600c54a8dbda56d2cba` | CC0-1.0 | Checklist copied from earlier pinned revision `d1d59d67a42800619cf8fdd0e6d7ec84298e9e5b` |
+| `mukul975/Anthropic-Cybersecurity-Skills` | `54a798831d2266a3ca61ce68a7acb80b81160d57` | Apache-2.0 | Four defensive skills copied verbatim |
+| `K-Dense-AI/scientific-agent-skills` | `4c84072e38c381581b8217a314211d24cc20a4d3` | MIT (individual skills/assets still checked) | Methodology reviewed; no incomplete skill bundle copied |
+| `browser-use/browser-use` | `51b3cf3062e88fb3aec5223ef8ec6e47bf58dac9` | MIT | Evaluated; runtime deferred, local QA only if later justified |
+| `cathrynlavery/diagram-design` | `bba73a8115d619bf7b48256b1bf81d5351f26463` | MIT | Evaluated; full linked bundle not copied partially |
+
+Repository branch heads can change. Never update vendored files from a moving branch without recording the new exact commit, rechecking license notices, and reviewing the diff.

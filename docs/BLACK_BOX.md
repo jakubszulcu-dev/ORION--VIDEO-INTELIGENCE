@@ -339,3 +339,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - It explicitly distinguishes the existing synthetic smoke tests from a representative benchmark; no broad accuracy claim is made.
 - Scientific Agent Skills review: experimental-design and EDA content is relevant as methodology, but the inspected experimental-design skill requires a separate Python 3.12+/NumPy/pandas/pydoe environment; the EDA skill's scripts and references form a larger bundle. No unnecessary dependency or incomplete skill bundle was copied. The current protocol captures the useful evaluation principles in project-native documentation.
 - Diagram Design remains an optional reference. Its full skill expects a large linked reference/assets bundle and a style-guide onboarding gate; it was not copied partially because that would create a broken/incomplete installation. Use native Mermaid for simple architecture diagrams until a complete selective bundle is justified.
+
+
+## Source provenance closure — 2026-12-07
+
+- Recorded exact GitHub branch revisions for all six user-supplied repositories in `docs/REUSE_AUDIT.md`.
+- The copied harness checklist remains pinned to the earlier exact commit `d1d59d67a42800619cf8fdd0e6d7ec84298e9e5b`; the later branch head is recorded only as a review snapshot.
+- No new third-party code or dependencies were added in this checkpoint.
