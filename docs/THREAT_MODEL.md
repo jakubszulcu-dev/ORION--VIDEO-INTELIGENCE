@@ -76,5 +76,12 @@ Do not enable the downloader until all of these are true:
 
 - The local media preflight now rejects source files larger than 2 GiB before invoking FFprobe.
 - It rejects invalid/non-positive video dimensions and streams exceeding 33,177,600 pixels per frame.
-- These are application-level admission checks, not a sandbox. Aggregate frame-output bytes and FFprobe stdout capture remain unbounded and are tracked as residual resource-exhaustion risks.
+- These are application-level admission checks, not a sandbox. Current additional ceilings are 512 MiB aggregate frame output, 8 MiB FFmpeg stderr, 4 MiB FFprobe stdout, and 1 MiB FFprobe stderr. They do not replace OS/container CPU, memory, process, and filesystem isolation.
 - Follow-up review confirmed that FFmpeg may select a video stream other than the first stream. The pixel ceiling is therefore enforced against every reported video stream; a missing/invalid dimension fails closed.
+
+
+## Local media worker gate — design only
+
+ADR-009 and `docs/MEDIA_SANDBOX.md` define the required local parsing boundary. The current CLI still executes FFmpeg/FFprobe on the host; no OS/container sandbox is implemented yet. Before hostile-media processing is considered hardened, both tools must run in a fail-closed OCI worker with no network, read-only root, non-root identity, dropped capabilities, no-new-privileges, seccomp/MAC, explicit resource ceilings, and only the exact read-only input plus per-run writable output mounts. The worker image must be immutable and digest-pinned. Missing runtime or any missing isolation control must stop processing; host fallback is forbidden.
+
+An OCI container is defense in depth, not a VM. Kernel/runtime escape risk remains. Integration tests must verify host filesystem isolation, host-network isolation (including host loopback/gateway reachability), resource ceilings, cancellation, and cleanup before the worker can be treated as a release control. This local worker must have no network and is separate from the downloader/egress-gateway design.
