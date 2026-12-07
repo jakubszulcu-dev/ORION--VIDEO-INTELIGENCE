@@ -210,8 +210,24 @@ PYTHONPATH=src python3 scripts/oci_smoke.py --fedora "$scratch/worker.iid"
 only for the diagnostic's freshly generated synthetic input and empty output
 directories. It does not modify user paths, the production planner, or global
 SELinux policy. It requires a running process label with `container_t` and an MCS
-category pair. This is not a two-container test of MCS separation: that still
-requires positive access to each private input and denial of the other fixture
-under distinct, simultaneously reserved categories. This mode also does not verify
+category pair. This mode does not verify
 production image approval, rootless worker integration, a byte ceiling on the
 diagnostic bind, or real media. Never disable enforcement to obtain a pass.
+
+### Two-container SELinux separation
+
+After the above smoke succeeds, on the **same Fedora account and candidate image**:
+
+```sh
+PYTHONPATH=src python3 -m scripts.fedora_mcs "$scratch/worker.iid"
+```
+
+This separate diagnostic makes two disposable text markers and starts two
+concurrently live containers, each with a read-only private own bind and a
+read-only peer bind without relabeling. It compares process and file labels,
+requires both to read their own exact marker, and accepts only a permission denial
+for the peer. A missing file, unavailable runtime, or equal MCS categories is
+not a pass. Both diagnostic containers must be removed before success is printed.
+The extra peer bind is for this controlled negative test only, never for a real
+worker. See the [Podman bind options](https://docs.podman.io/en/stable/markdown/podman-create.1.html).
+No production workflow, media handling, or release setting changes in this patch.

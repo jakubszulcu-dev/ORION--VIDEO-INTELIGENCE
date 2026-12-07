@@ -3,6 +3,13 @@
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
 
+## Two-container SELinux preparation — 2026-12-07
+
+- Added `scripts/fedora_mcs.py` and five userspace tests. It checks matching own file/process labels, different live MCS pairs, readable own markers, an actual permission denial on the peer, and confirmed cleanup. It takes only the locally built candidate image ID, not user media.
+- All five targeted unit tests passed on the cloud computer. The real command stopped before reading the image ID because `getenforce` is unavailable. Runtime results on Fedora remain pending.
+- First run Fedora readiness, then the synthetic worker smoke, then the two-container test documented in MEDIA_SANDBOX. The real upload/release settings remain unchanged.
+
+
 ## Safari handoff and Fedora smoke preparation — 2026-12-07
 
 - Jakub reported completing the Safari demo resume check on iPhone. This is self-reported, not a device log. No real media was sent. The separate prototype HTTP runs at `5c8656ec5e2cfbcff90cc866479529a03ae2b457` passed (prototype run `47822166966`).
