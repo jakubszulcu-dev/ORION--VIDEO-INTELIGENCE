@@ -346,3 +346,11 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Recorded exact GitHub branch revisions for all six user-supplied repositories in `docs/REUSE_AUDIT.md`.
 - The copied harness checklist remains pinned to the earlier exact commit `d1d59d67a42800619cf8fdd0e6d7ec84298e9e5b`; the later branch head is recorded only as a review snapshot.
 - No new third-party code or dependencies were added in this checkpoint.
+
+
+## Third-party skill command safety pass — 2026-12-07
+
+- Ran a keyword-based review over all four vendored skill files for network commands, package installs, Docker/Podman launches, host namespace flags, socket mounts, secrets, and telemetry.
+- Found upstream audit/scanner examples that use host network/PID namespaces and Docker socket mounts, plus optional package/model installation instructions. These examples were not executed and must not be used as ORION worker commands.
+- Updated `.agents/skills/README.md` to call out those dangerous-to-copy examples. ORION's no-network, no-host-socket, no-host-namespace worker requirements take precedence.
+- This is a targeted static keyword review, not a full semantic malware scan or supply-chain certification.

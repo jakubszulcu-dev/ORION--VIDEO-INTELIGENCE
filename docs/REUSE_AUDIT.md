@@ -186,3 +186,12 @@ The following branch heads were resolved from GitHub during this review. For cop
 | `cathrynlavery/diagram-design` | `bba73a8115d619bf7b48256b1bf81d5351f26463` | MIT | Evaluated; full linked bundle not copied partially |
 
 Repository branch heads can change. Never update vendored files from a moving branch without recording the new exact commit, rechecking license notices, and reviewing the diff.
+
+
+## Third-party skill command review — 2026-12-07
+
+A repository-wide keyword pass over the four vendored SKILL.md files identified examples that must not be copied into the ORION worker:
+- The upstream Docker hardening skill includes a host-audit example using host networking/PID namespaces and a read-only Docker socket mount.
+- The image-hardening skill includes a Docker socket mount in a scanner example.
+- The prompt-injection skill lists package/model installation commands (including large ML dependencies) and optional OCR setup.
+These are upstream examples for their own contexts, not approved ORION commands. They were not executed. The skills README and root AGENTS.md now explicitly prohibit using host namespace/socket examples in the media worker or installing optional packages/models without review. ORION's own sandbox specification takes precedence.

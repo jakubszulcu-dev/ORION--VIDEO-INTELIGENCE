@@ -9,3 +9,6 @@ Included: container hardening, container image hardening, indirect prompt-inject
 The harness checklist under `docs/third_party/awesome-harness-engineering/` is copied from `ai-boost/awesome-harness-engineering` at commit `d1d59d67a42800619cf8fdd0e6d7ec84298e9e5b`, under CC0 1.0.
 
 These materials are advisory only; they do not prove product security or legal compliance.
+
+
+**Important safety warning:** The upstream container-hardening skill includes host-audit examples using host networking/PID namespaces and a Docker socket mount. The image-hardening skill also shows a Docker socket mount for scanner use. These are upstream audit examples, not ORION worker launch commands. Never copy them into the media worker profile. ORION explicitly forbids host network/PID/IPC, runtime socket mounts, privileged mode, and broad host mounts. The prompt-injection skill's package-install commands are optional setup examples; do not install them or download models without a separate dependency, license, privacy, and cost review.
