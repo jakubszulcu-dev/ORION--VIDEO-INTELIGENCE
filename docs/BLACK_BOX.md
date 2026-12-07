@@ -2,6 +2,24 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## Latest checkpoint — 2026-12-07, synthetic OCI smoke test
+
+- Started from `2c32cf7c8cbe901bd6cbbac563f829fc7665c211` after review identified
+  the remaining effective-policy, staging and output-byte gates. Do not merge main.
+- Added a candidate Containerfile pinned to Debian and FFmpeg inputs, with Debian
+  signature verification enabled. Added a synthetic-only Podman smoke test and a
+  push workflow for the working branch. It measures effective cgroups, security
+  status, bind and loopback isolation; it checks FFprobe/frames and timeout removal.
+- The smoke job neither deploys nor pushes an image, consumes no private media,
+  and does not change the default CLI path. The temporary local image ID is
+  diagnostic evidence, not an approved registry digest or final supply-chain lock.
+- Remaining release gates: verified final image digest and SBOM, real-run results,
+  race-resistant private staging, a hard output-byte ceiling, and production
+  runtime integration. Until then do not accept phone uploads or untrusted media.
+- The development workspace still lacks Podman and a visible cgroup hierarchy.
+  Evaluate the dedicated workflow run on the exact commit before reporting live
+  isolation as verified. Local FFmpeg fixture produced four frames.
+
 ## Latest checkpoint — 2026-12-07, Podman host preflight and build inputs
 
 - Resumed from `a710d1a678861dfd4d864444d34298d2a69c9e08`; push CI `47795002511`

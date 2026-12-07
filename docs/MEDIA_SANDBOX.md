@@ -147,3 +147,20 @@ Candidate pins (Linux/amd64 only; these are build inputs, not an approved worker
 Primary sources: [Podman info](https://docs.podman.io/en/v4.9.3/markdown/podman-info.1.html),
 [Docker Official Image: Debian](https://hub.docker.com/_/debian),
 and [Debian Security snapshot](https://snapshot.debian.org/archive/debian-security/20261207T000000Z/).
+
+## Synthetic-only build and runtime diagnostic
+
+The candidate `packaging/media-worker/Containerfile` installs the exact FFmpeg version
+from fixed Debian snapshots using the base image's Debian archive keyring. It forces index
+fetches by hash; only historical metadata expiry is disabled for these dated paths.
+`OCI smoke (synthetic media)` runs only on selected pushes to `bootstrap/v1`. Its build
+stage uses network access for public packages; the test worker runs without network.
+The image is local to the runner and is not published. Package inventory in CI is not a
+complete SBOM, and the candidate is not yet a production image.
+
+`scripts/oci_smoke.py` uses worker plan flags and a generated 16x16, four-frame sample.
+It validates effective kernel controls, read-only input, writable output, unrelated
+file invisibility, a closed host loopback path, and removal after timeout. It fails on
+missing privileges or absent enforcement instead of switching to host FFmpeg. It is
+not the runtime adapter and does not assert a hard filesystem byte quota, strong
+staging or full external network coverage. It must not be used with user media.
