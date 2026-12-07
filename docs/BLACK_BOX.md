@@ -2,18 +2,18 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
-## Current verified state — 2026-12-06
+## Current verified state — 2026-12-07 00:35 UTC
 
 - Repository: `jakubszulcu-dev/ORION--VIDEO-INTELIGENCE` (private).
 - Default branch: `main`; implementation branch: `bootstrap/v1`.
 - Initial repository contained only `README.md`.
 - GitHub connector read/write access verified.
 - Draft PR: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/pull/1
-- PR remains draft and unmerged; `main` has not been changed. PR API snapshot at 2026-12-07 00:22 UTC: 99 commits, 20 changed files, 2,024 additions, 1 deletion.
-- Latest verified CI commit: `cf9b291d707ebb6c25af1c9c1eb8512b013a0d13`.
-- CI runs `47721819880` (push) and `47721827054` (PR) completed successfully; 61 tests passed and Ruff passed.
+- PR remains draft and unmerged; `main` has not been changed. PR API snapshot at 2026-12-07 00:34 UTC: 103 commits, 21 changed files, 2,158 additions, 1 deletion.
+- Latest verified CI commit: `21006843c609b7fedacd64004996b24d28df98d4`.
+- CI runs `47723274701` (push) and `47723276982` (PR) completed successfully; 61 tests passed and Ruff passed.
 - Audit snapshot before the audit-only commit: the 100 most recent workflow runs contained 42 successes and 58 failures. Those failures are historical intermediate commits; the current head has two successful runs. Do not describe the entire run history as green.
-- Latest verified code-bearing commit: `53dfb98822f0d94850555eda9e00caf972215c39`; latest branch head is `cf9b291d707ebb6c25af1c9c1eb8512b013a0d13`. `main` remains unchanged at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
+- Latest verified code-bearing commit: `53dfb98822f0d94850555eda9e00caf972215c39`; latest branch head is `21006843c609b7fedacd64004996b24d28df98d4`. `main` remains unchanged at `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
 - GitHub reports `protected=false` for both `main` and `bootstrap/v1`; branch protection/required status checks are not configured.
 - Earlier Phase 1 baseline run `47691962533` and PR run `47691964908` passed with 20 tests; these are historical baseline results, not the current test count.
 - CI installs FFmpeg/FFprobe and uses `actions/checkout@v7` and `actions/setup-python@v7` (Node 24 compatible).
@@ -246,3 +246,15 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - No worker code or sandbox image is implemented at this checkpoint. The current CLI still launches media tools on the host; do not describe the project as sandboxed. No host-execution fallback is acceptable once the sandbox adapter becomes mandatory.
 - URL downloading remains disabled. The local worker must have no network; the downloader and its egress gateway are separate future components governed by ADR-007/008.
 - The user said they will provide an additional screenshot tomorrow; continue from repository state without blocking on it unless it contains new requirements.
+
+
+## Local sandbox design checkpoint — 2026-12-07 00:35 UTC
+
+- Added `docs/MEDIA_SANDBOX.md` and ADR-009 defining a fail-closed local OCI worker for FFmpeg/FFprobe. Updated `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, and `docs/PHASES.md`; corrected the stale resource-ceiling statements and the sandbox checklist formatting.
+- Design requirements: immutable image digest; no network; read-only root; fixed non-root UID/GID; all capabilities dropped; no-new-privileges; seccomp/MAC; CPU, memory, swap, PID, file and tmpfs ceilings; exact read-only input mount; exact per-run writable output mount; bounded output capture; hard deadline; reliable container termination; fail-closed if any control is unavailable; no host-process fallback.
+- The worker design explicitly distinguishes the isolated namespace's own loopback from host loopback services. It is not the future downloader worker and must not contain yt-dlp or network egress.
+- Verification after the documentation corrections: push run `47723274701` and PR run `47723276982` both succeeded on `21006843c609b7fedacd64004996b24d28df98d4`; push job log confirms 61 passed in 1.04s and Ruff PASS.
+- Current PR #1: open, Draft, unmerged, mergeable; 103 commits, 21 changed files, 2,158 additions, 1 deletion. Base/main remains `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
+- No new Gmail alert was found for the current documentation commits; the returned failure notifications refer to older intermediate commits.
+- Sandbox implementation is not complete: no image has been selected/pinned, no runtime adapter exists, and the CLI still invokes FFmpeg/FFprobe on the host. The next implementation gate is to select a maintained base image by digest, build/scan the worker image, then implement and test the OCI adapter. Never claim isolation before real-runtime integration tests pass.
+- The user plans to provide an additional screenshot tomorrow. Continue from this checkpoint; use the screenshot only if it adds requirements or identifies a concrete issue.
