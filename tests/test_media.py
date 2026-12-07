@@ -6,7 +6,13 @@ from unittest.mock import patch
 
 import pytest
 
-from orion_video.media import MediaToolError, _run_ffmpeg_bounded, _run_ffprobe_bounded, extract_frames, probe_media
+from orion_video.media import (
+    MediaToolError,
+    _run_ffmpeg_bounded,
+    _run_ffprobe_bounded,
+    extract_frames,
+    probe_media,
+)
 from orion_video.models import MediaInfo
 
 
