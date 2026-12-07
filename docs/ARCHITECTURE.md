@@ -65,3 +65,10 @@ The phone is a thin client; all media probing and processing runs in the isolate
 Mobile requirements include resumable uploads over interrupted/slow connections, clear progress and cancellation, accessible touch-first screens, compact previews, low-bandwidth status updates, and downloadable reports. Resource and cost admission limits must be enforced before accepting work (file size, duration, queue depth, concurrency, CPU, memory, wall clock, output size, and storage TTL). Paid model/provider processing remains opt-in and clearly disclosed. A free entry tier may be offered only within explicit infrastructure quotas; unlimited free video processing must not be promised.
 
 This is a product direction, not implemented functionality. Before public launch, require authorization/tenant-isolation tests, private storage, deletion/retention verification, upload interruption tests, mobile browser QA, and an independent review of API, storage, worker, and deployment security. See `docs/REUSE_AUDIT.md` for the adoption and licensing record.
+
+
+## Mobile API contract — design only
+
+The provider-neutral HTTP contract is specified in `docs/MOBILE_API_CONTRACT.md`. It defines authenticated upload-session creation, bounded idempotent chunk uploads, checksum-verified quarantine completion, idempotent job creation, owner-checked job/result/artifact access, cancellation, and deletion. Upload tokens are short-lived upload-only capabilities; they are not user sessions or general storage credentials. The API does not expose permanent public media URLs.
+
+The contract intentionally leaves the identity provider, backend framework, database, queue, and storage vendor undecided. These choices must be compared for self-hosting cost, operational burden, mobile upload reliability, and privacy before implementation. This is a specification only: no API, storage, queue, auth, or mobile UI exists yet.

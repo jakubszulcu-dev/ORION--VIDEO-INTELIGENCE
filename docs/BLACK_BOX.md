@@ -354,3 +354,17 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Found upstream audit/scanner examples that use host network/PID namespaces and Docker socket mounts, plus optional package/model installation instructions. These examples were not executed and must not be used as ORION worker commands.
 - Updated `.agents/skills/README.md` to call out those dangerous-to-copy examples. ORION's no-network, no-host-socket, no-host-namespace worker requirements take precedence.
 - This is a targeted static keyword review, not a full semantic malware scan or supply-chain certification.
+
+
+## Recovery audit and mobile API contract — 2026-12-07 09:17 UTC
+
+- Re-audited the live branch after the reported stream interruption. The branch had advanced beyond the previous handoff through five documentation commits: agent operating rules, mobile beta specification, evaluation protocol, source revision manifest, and third-party skill command safety pass.
+- Current branch head at audit start: `5f898d232a9401ab7aad5e7e9761d170078bc6f9`. Main remains `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`; PR #1 remains open, Draft, unmerged, and mergeable.
+- Push CI run `47788154108` and PR CI run `47788162530` both PASS. Retrieved push logs confirm **61 tests passed in 1.17s** and Ruff reports all checks passed. FFmpeg install and project/dev installation steps also completed.
+- Gmail search returned four failure notifications for older commits `37e1b88` and `53dfb98`; none referred to current head `5f898d2`. Do not attribute those historical failures to current CI.
+- Reviewed the complete mobile product specification, agent operating rules, evaluation protocol, sandbox specification, and current local CLI boundaries. No PWA, backend API, authentication, upload service, private object storage, queue, OCI worker, or public deployment exists. FFmpeg/FFprobe still execute on the host.
+- Added `docs/MOBILE_API_CONTRACT.md`: provider-neutral API design for authenticated upload sessions, bounded resumable chunks, integrity checks, private quarantine, idempotent job creation, owner-checked status/results/artifacts, cancellation, deletion, and mobile recovery tests. This is a design artifact only; no API code or service has been deployed.
+- Updated Phase 4, architecture, and README to link the contract and distinguish planned design from implemented capability.
+- Third-party skill audit remains targeted static/manual review, not a complete malware/supply-chain scan. Dangerous upstream examples using host namespaces/runtime sockets and optional package/model installation are explicitly prohibited for ORION worker use.
+- No paid infrastructure/API, production deployment, package install, remote script, credential transfer, or user-media upload was performed.
+- Next engineering gate remains the fail-closed OCI media worker: resolve and pin a verified immutable base image digest, pin Trixie package snapshot/FFmpeg version, build and scan a minimal image, produce SBOM, implement runtime adapter, and prove no-network/filesystem/resource isolation in real integration tests. Only after that should the mobile API/backend be implemented against the contract. Do not merge PR #1 without separate authorization.

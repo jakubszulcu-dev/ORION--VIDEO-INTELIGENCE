@@ -80,5 +80,5 @@ The current MVP operates on local files only. It does not download URLs, transcr
 
 ## Mobile-first product direction
 
-ORION is intended to become usable from a smartphone by people who do not own a computer. The planned end-user client is a responsive web application / PWA; video processing will run in an isolated backend worker rather than on the phone. This is a product direction, not implemented functionality. There is currently no mobile UI, backend API, upload service, job queue, or public deployment. See [Mobile Product Specification](docs/MOBILE_PRODUCT_SPEC.md) and [Agent Operating Rules](AGENTS.md).
+ORION is intended to become usable from a smartphone by people who do not own a computer. The planned end-user client is a responsive web application / PWA; video processing will run in an isolated backend worker rather than on the phone. This is a product direction, not implemented functionality. There is currently no mobile UI, backend API, upload service, job queue, or public deployment. See [Mobile Product Specification](docs/MOBILE_PRODUCT_SPEC.md), [Mobile API Contract](docs/MOBILE_API_CONTRACT.md), [Agent Operating Rules](AGENTS.md), and [Video Evaluation Protocol](docs/VIDEO_EVALUATION_PROTOCOL.md).
 

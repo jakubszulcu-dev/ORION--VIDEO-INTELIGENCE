@@ -45,10 +45,14 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [ ] Contradiction and uncertainty reporting.
 - [ ] Provider-neutral model adapter interface.
 
-## Phase 4 — ChatGPT tool bridge
-- [ ] Authenticated, narrowly scoped service interface.
-- [ ] User-controlled media upload and retention settings.
-- [ ] Explicit consent and cost controls for cloud analysis.
+## Phase 4 — Mobile service and tool bridge
+- [x] Define a provider-neutral mobile upload/job API contract (design only; see `docs/MOBILE_API_CONTRACT.md`).
+- [ ] Select authentication/session, backend, database, queue, and private storage after comparing low-cost self-hostable options.
+- [ ] Implement authenticated API with per-object/per-job ownership checks and rate limits.
+- [ ] Implement resumable upload, private quarantine, checksum verification, cancellation, and deletion.
+- [ ] Connect API jobs to the isolated local media worker; no host fallback.
+- [ ] User-controlled retention settings and explicit data-transfer disclosure.
+- [ ] Explicit consent and cost controls before any cloud/model analysis.
 
 ## Phase 5 — Hardening
 - [x] Initial working threat model documented in `docs/THREAT_MODEL.md`.
