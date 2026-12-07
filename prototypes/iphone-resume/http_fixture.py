@@ -8,9 +8,13 @@ from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from server_sandbox import CHUNK_BYTES, UploadRejected
+from synthetic_jobs import JobRejected
 
 _UPLOAD = re.compile(r"/v1/uploads/([A-Za-z0-9_-]{43})(?:/(complete|parts/([1-9][0-9]{0,2})))?")
+_JOB = re.compile(r"/v1/jobs/([a-f0-9]{32})(?:/(cancel|results))?")
 _ERRORS = {
+    "job_not_found": 404, "job_conflict": 409, "upload_not_quarantined": 409,
+    "report_unavailable": 409, "job_fixture_capacity": 429,
     "upload_not_found": 404, "invalid_token": 403, "upload_closed": 409,
     "part_conflict": 409, "missing_parts": 409, "complete_digest_mismatch": 422,
     "invalid_part_digest": 422, "fixture_capacity": 429,
@@ -23,7 +27,7 @@ class RequestRejected(Exception):
         self.code = code
 
 
-def fixture_http(service, identities, drop_response=lambda method, path: False):
+def fixture_http(service, identities, drop_response=lambda method, path: False, *, jobs=None):
     """Use explicit synthetic bearer identities only; there is no real login."""
     identities = dict(identities)
 
@@ -89,8 +93,30 @@ def fixture_http(service, identities, drop_response=lambda method, path: False):
                 "received_bytes": result.received_bytes, "chunk_size": result.chunk_bytes,
             }
 
+        def _job_route(self, owner):
+            if jobs is None:
+                raise RequestRejected(404, "not_found")
+            if self.path == "/v1/jobs" and self.command == "POST":
+                key = self.headers.get_all("Idempotency-Key") or []
+                if len(key) != 1:
+                    raise RequestRejected(400, "invalid_idempotency_key")
+                request = self._json("upload_id")
+                return 200, jobs.create(owner, request["upload_id"], key[0])
+            match = _JOB.fullmatch(self.path)
+            if match:
+                job_id, suffix = match.groups()
+                if self.command == "GET" and suffix is None:
+                    return 200, jobs.status(owner, job_id)
+                if self.command == "GET" and suffix == "results":
+                    return 200, jobs.result(owner, job_id)
+                if self.command == "POST" and suffix == "cancel":
+                    return 200, jobs.cancel(owner, job_id)
+            raise RequestRejected(404, "not_found")
+
         def _route(self, owner):
             verb = self.command
+            if self.path == "/v1/jobs" or self.path.startswith("/v1/jobs/"):
+                return self._job_route(owner)
             if verb == "POST" and self.path == "/v1/uploads":
                 value = self._json("content_length", "sha256")
                 grant = service.create(owner, value["content_length"], value["sha256"])
@@ -127,7 +153,7 @@ def fixture_http(service, identities, drop_response=lambda method, path: False):
                     self.connection.shutdown(socket.SHUT_RDWR)
                     return
                 self._response(status, result)
-            except UploadRejected as exc:
+            except (UploadRejected, JobRejected) as exc:
                 code = str(exc)
                 status = _ERRORS.get(code, 400)
                 self._response(status, {"status": status, "code": code}, problem=True)

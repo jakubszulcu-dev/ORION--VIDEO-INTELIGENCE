@@ -44,3 +44,21 @@ Next: validate the contract through a private local HTTP test harness with synth
 Run `python3 -m unittest -v test_http_fixture` with Node available. The acceptance checks use 6 ASCII bytes, not a film. They prove that a broken mid-chunk request is not counted, a committed chunk remains listed after a lost response and reopening the database, and a client can skip resending it. The client also safely repeats completion when its response is lost. After cancellation the same upload cannot publish a late part or finalize. Access checks cover synthetic identities and grants only.
 
 Before accepting real media: verify the existing demo on Safari on an actual iPhone, then pass the rootless Podman/SELinux worker gates on a suitable host. The fixture is not a substitute for production authentication, durable storage integration, actual worker lifecycle, or retention evidence.
+
+### Private synthetic queue and report contract
+
+The loopback harness optionally wires `SyntheticJobs` to the same SQLite database.
+It admits only owned, checksum-verified quarantined fixtures. An owner-scoped
+idempotency key returns the original job after a lost response. Status and example
+report require the owner; pending, cancelled, expired or source-revoked jobs do
+not yield a report. A running synthetic cancel is not complete until the trusted
+test driver acknowledges it; the browser has no route to claim or finish jobs.
+
+This last point is a state-machine exercise, not cancellation of a real process.
+There is no production job lease/recovery, identity provider, media worker,
+deployment, or true report. Source revocation prevents further reads in the
+fixture, not physical byte erasure. The Safari demo and its static mock report
+have not been connected to this local server. Follow the project acceptance
+checklist before using a real file.
+
+Local command: `python3 -m unittest -v test_server_sandbox test_durable_upload test_http_fixture test_synthetic_jobs`.

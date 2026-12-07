@@ -11,6 +11,7 @@ from threading import Lock, Thread
 
 from durable_upload import DurableUploadSandbox
 from http_fixture import fixture_http
+from synthetic_jobs import SyntheticJobs
 
 
 def digest(data):
@@ -28,8 +29,8 @@ class HttpUploadTest(unittest.TestCase):
         self.sha = digest(self.first + self.second)
 
     @contextmanager
-    def server(self, drop=lambda method, path: False):
-        with fixture_http(DurableUploadSandbox(self.path), self.identity, drop) as server:
+    def server(self, drop=lambda method, path: False, *, jobs=None):
+        with fixture_http(DurableUploadSandbox(self.path), self.identity, drop, jobs=jobs) as server:
             runner = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02})
             runner.start()
             try:
@@ -62,6 +63,39 @@ class HttpUploadTest(unittest.TestCase):
         return self.call(port, "PUT", f"{path}/parts/{index}", data, {
             "Upload-Token": token, "X-Chunk-SHA256": digest(data),
         })
+
+    def test_synthetic_job_and_report_survive_http_restart_without_duplicate_jobs(self):
+        jobs = SyntheticJobs(DurableUploadSandbox(self.path))
+        with self.server(lambda method, path: path == "/v1/jobs", jobs=jobs) as port:
+            path, token = self.start(port)
+            self.assertEqual(self.put(port, path, token, 1, self.first)[0], 204)
+            request, key = {"upload_id": path.rsplit("/", 1)[-1]}, {"Idempotency-Key": "test-key"}
+            self.assertEqual(self.call(port, "POST", "/v1/jobs", request, key)[0], 409)
+            self.assertEqual(self.put(port, path, token, 2, self.second)[0], 204)
+            self.assertEqual(self.call(port, "POST", path + "/complete", {"sha256": self.sha})[0],
+                             200)
+            with self.assertRaises(http.client.RemoteDisconnected):
+                self.call(port, "POST", "/v1/jobs", request, key)
+
+        jobs = SyntheticJobs(DurableUploadSandbox(self.path))
+        with self.server(jobs=jobs) as port:
+            code, job, _ = self.call(port, "POST", "/v1/jobs", request, key)
+            self.assertEqual((code, job["state"]), (200, "queued"))
+            job_path = "/v1/jobs/" + job["id"]
+            self.assertEqual(self.call(port, "GET", job_path, auth=self.other)[0], 404)
+            self.assertEqual(self.call(port, "GET", job_path + "/results")[0], 409)
+            self.assertEqual(jobs.claim(), job["id"])
+            self.assertIsNone(jobs.claim())
+            jobs.finish(job["id"])
+            self.assertEqual(self.call(port, "GET", job_path)[1]["state"], "succeeded")
+            code, report, headers = self.call(port, "GET", job_path + "/results")
+            self.assertEqual((code, report), (200, {
+                "sample": True, "bytes": 6, "analysis": "not_performed",
+            }))
+            self.assertEqual(headers["Cache-Control"], "no-store")
+            self.assertEqual(self.call(port, "GET", job_path + "/results", auth=self.other)[0], 404)
+            self.assertEqual(self.call(port, "DELETE", path)[0], 200)
+            self.assertEqual(self.call(port, "GET", job_path + "/results")[0], 409)
 
     def test_disconnect_resume_after_server_reopens_database(self):
         with self.server(lambda method, path: method == "PUT") as port:
