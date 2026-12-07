@@ -2,6 +2,20 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+
+## Fedora readiness command — 2026-12-07
+
+- One read-only first check for the Acer Fedora guest, run from the project root
+  as the regular guest user: `PYTHONPATH=src python3 -m orion_video.fedora_readiness`.
+- It checks architecture, actual host SELinux mode and rootless Podman capabilities
+  without any network use, package installation, image download or container start.
+  `HOST_READY_FOR_SYNTHETIC_PROBE` is host readiness only, not a media or isolation pass.
+- Four unit tests passed locally. This development environment fails closed because
+  `getenforce` is absent. The intended Fedora VM and live container remain untested.
+  See the [Red Hat mode documentation](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html-single/using_selinux/index).
+- The iPhone prototype was updated separately on `prototype/iphone-resume` at
+  `519d93f` (cancellation and synthetic report). No real upload is enabled.
+
 ## SELinux review checkpoint — 2026-12-07
 
 - Reviewed two independent design rounds for the Fedora/Podman test, not a live
