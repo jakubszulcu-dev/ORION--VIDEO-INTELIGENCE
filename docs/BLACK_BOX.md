@@ -2,6 +2,32 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## SELinux review checkpoint — 2026-12-07
+
+- Reviewed two independent design rounds for the Fedora/Podman test, not a live
+  attestation. Checked branch `21eccb6`: separate private staging and bounded
+  stdout-only FFmpeg components exist; the planner does not yet request a private
+  SELinux relabel. The current CLI and actual supported-host test are unchanged.
+- Prefer two independent 0600 copies of the tiny synthetic film (not hard links),
+  one per diagnostic container, under worker-owned staging. Keep the two
+  diagnostic containers' labels reserved at the same time for the cross-read
+  test, record and check their actual categories, and do not infer isolation
+  from labels observed only in separate runs. Use safe cleanup for both.
+- Require host `Enforcing`, rootless Podman and available cgroup controls;
+  compare effective process context with the runtime's process label and
+  the correct private file label. Positive control: the worker reads its own
+  copy. Negative control: another category cannot read it without relabel.
+  Distinguish an SELinux denial from ordinary path, UID or permission failure.
+  If attribution is unclear, record inconclusive. Do not disable policy/audit rules.
+- The production frame-stream plan is different from the diagnostic: it has only
+  the read-only input bind and no writable host bind. Validate mounts and cleanup
+  separately. A temporary second read-only bind is allowed only in the synthetic
+  negative-control fixture. Check the real tool version and actual per-job labels.
+- Relabel only application-created, private copies; never the parent tree or home
+  directory. [Podman create documentation](https://docs.podman.io/en/latest/markdown/podman-create.1.html)
+  supports the private bind relabel setting. Exact behavior, network isolation,
+  cgroups, real container cleanup and supported Fedora host remain unverified.
+
 ## KVM probe and supported-host decision — 2026-12-07
 
 - The [first runner probe](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/47806178161)
