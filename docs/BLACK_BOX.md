@@ -2,6 +2,23 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## Latest checkpoint — 2026-12-07, candidate OCI command planner
+
+- Scope: a private single-user iPhone workflow. Keep draft PR #1 unmerged and
+  `main` unchanged; no deployment, external media transfers, or paid services.
+- Starting head `70ff0685a5bb34c3ded5d597999b9eaeddc9318d`: push CI `47788618067`
+  and PR CI `47788627980` both succeeded. Gmail failure notices were for older commits.
+- Added a standalone, non-executing Podman command planner with a digest-only image
+  reference, fixed FFmpeg/FFprobe entry points and paths, and distinct probe/frame mount
+  profiles. Added 32 tests covering the plan and rejected inputs.
+- Local verification: all 93 tests passed (including the existing real-FFmpeg tests),
+  Ruff passed, and the existing CLI help ran. These are not real Podman tests:
+  the development environment has no Podman/Docker or visible cgroup filesystem.
+- Next: verify/pin a maintained worker image and its build inputs, then implement the
+  runtime preflight, effective configuration checks and create/start/stop/remove lifecycle.
+  Prove isolation and cleanup on a supported host before connecting the planner to the CLI
+  or accepting phone uploads. The current CLI remains host-only for trusted local media.
+
 ## Current verified state — 2026-12-07 00:35 UTC
 
 - Repository: `jakubszulcu-dev/ORION--VIDEO-INTELIGENCE` (private).

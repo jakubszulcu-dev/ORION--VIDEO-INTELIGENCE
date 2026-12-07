@@ -1,6 +1,6 @@
 # Local media worker sandbox specification
 
-**Status:** Design baseline; not yet implemented. The current CLI still executes FFmpeg/FFprobe directly on the host. This document does not claim that hostile media is safely sandboxed today.
+**Status:** The candidate Podman command planner is unit-tested but does not execute containers. The current CLI still executes FFmpeg/FFprobe directly on the host. Do not pass untrusted media to that CLI or treat the planner as a live sandbox.
 
 ## Scope and trust boundary
 
@@ -90,3 +90,24 @@ A Debian stable/Trixie-based worker is the current candidate, but no base image 
 - Therefore, do not build this worker on Debian Bookworm/FFmpeg 5.1.x. Use a maintained Trixie security package line and pin the exact package/dependency set against a dated Debian snapshot during the image build.
 - Registry search/index pages returned inconsistent or stale Debian image digests during this review. No digest is copied from those pages. Resolve the live OCI manifest in the build pipeline, verify its architecture and digest, and commit the exact result before accepting the base image.
 - This is a candidate direction, not an accepted immutable image. No image has been built or scanned yet.
+
+## Candidate Podman command planner
+
+`src/orion_video/oci_plan.py` constructs only a rootless Podman **create** argument list.
+It does not create, start, or inspect a container and is not connected to the existing CLI.
+The planner fixes the executable and in-container paths, rejects mutable/unqualified image
+references, disables pulls and network access, and requests restricted namespaces and resource
+limits. The single staged input must be private and is bound read-only. Only frame extraction
+receives a writable bind, which must be a fresh, empty private output directory. Both binds
+are nonrecursive. The keep-id mapping lets a dedicated rootless worker use its own private
+staging files under a fixed non-root UID/GID inside the container.
+
+The caller must stage and protect both paths inside an application-owned directory; the
+planner's path checks are not a race-proof bind guarantee. Before starting any media work,
+the runtime adapter still needs to verify the local rootless runtime, the pinned image and
+effective OCI configuration (including no implicit device/volume/credential mounts, active
+seccomp/LSM, delegated cgroup limits, and the actual bind identities). It must verify real
+network/filesystem/resource isolation on the supported host and confirm container removal
+on timeout/cancel. No worker image or approved runtime host is selected yet.
+
+Flag reference: [Podman create documentation](https://docs.podman.io/en/latest/markdown/podman-create.1.html).
