@@ -215,3 +215,12 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Reviewed all 20 files in the current PR diff, including the CLI, media processing, caption parser, URL policy, tests, CI workflow, and security documentation.
 - Fixed two additional fail-closed gaps: literal whitespace embedded inside source URLs is now rejected, and malformed FFprobe JSON object/array shapes now produce typed errors rather than uncaught attribute errors.
 - The latest 57-test CI result covers both fixes. The PR remains Draft and unmerged pending the remaining filesystem/resource sandbox work and a separate explicit merge decision.
+
+
+## Resource-output hardening — 2026-12-06
+
+- Current code includes a 512 MiB cap on aggregate extracted-frame output and an 8 MiB cap on FFmpeg stderr. These controls existed in the code before this checkpoint but were missing from the older progress log and threat-model residual-risk text.
+- Added bounded FFprobe subprocess capture: stdout metadata is capped at 4 MiB and stderr at 1 MiB, with process termination and typed failure when either ceiling is exceeded.
+- Added regression tests for FFprobe stdout and stderr limit enforcement.
+- Updated the security baseline, threat model, and phase checklist to match implemented output ceilings.
+- Remaining major local-media security gap: FFmpeg/FFprobe still run without OS/container filesystem, CPU, memory, and process isolation. This is the next focus. URL downloading remains disabled.

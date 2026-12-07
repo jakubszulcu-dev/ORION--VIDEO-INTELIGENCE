@@ -25,6 +25,8 @@ MAX_INPUT_FILE_BYTES = 2 * 1024 * 1024 * 1024
 MAX_FRAME_PIXELS = 33_177_600
 MAX_FRAME_OUTPUT_BYTES = 512 * 1024 * 1024
 MAX_FFMPEG_STDERR_BYTES = 8 * 1024 * 1024
+MAX_FFPROBE_STDOUT_BYTES = 4 * 1024 * 1024
+MAX_FFPROBE_STDERR_BYTES = 1 * 1024 * 1024
 LOCAL_INPUT_PROTOCOLS = "file"
 
 
@@ -39,6 +41,88 @@ def _validate_timeout(timeout_seconds: float) -> None:
     if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
         raise ValueError("timeout_seconds must be a finite positive number")
 
+
+
+def _run_ffprobe_bounded(
+    command: list[str], timeout_seconds: float
+) -> subprocess.CompletedProcess[str]:
+    """Run FFprobe with hard bounds on captured stdout, stderr, and wall time."""
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        shell=False,
+    )
+    stdout_data = bytearray()
+    stderr_data = bytearray()
+    stdout_limit_exceeded = threading.Event()
+    stderr_limit_exceeded = threading.Event()
+
+    def drain(stream, buffer: bytearray, limit: int, exceeded: threading.Event) -> None:
+        while chunk := stream.read(64 * 1024):
+            remaining = limit - len(buffer)
+            if remaining > 0:
+                buffer.extend(chunk[:remaining])
+            if len(chunk) > remaining:
+                exceeded.set()
+                try:
+                    process.terminate()
+                except OSError:
+                    pass
+
+    assert process.stdout is not None
+    assert process.stderr is not None
+    readers = [
+        threading.Thread(
+            target=drain,
+            args=(process.stdout, stdout_data, MAX_FFPROBE_STDOUT_BYTES, stdout_limit_exceeded),
+            daemon=True,
+        ),
+        threading.Thread(
+            target=drain,
+            args=(process.stderr, stderr_data, MAX_FFPROBE_STDERR_BYTES, stderr_limit_exceeded),
+            daemon=True,
+        ),
+    ]
+    for reader in readers:
+        reader.start()
+
+    deadline = time.monotonic() + timeout_seconds
+    timed_out = False
+    try:
+        while process.poll() is None:
+            if stdout_limit_exceeded.is_set() or stderr_limit_exceeded.is_set():
+                break
+            if time.monotonic() >= deadline:
+                timed_out = True
+                process.terminate()
+                break
+            time.sleep(0.01)
+    finally:
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+        for reader in readers:
+            reader.join(timeout=2)
+        if any(reader.is_alive() for reader in readers):
+            process.kill()
+            raise MediaToolError("FFprobe output streams did not close.")
+
+    if stdout_limit_exceeded.is_set():
+        raise MediaToolError("FFprobe metadata output exceeds the 4 MiB limit.")
+    if stderr_limit_exceeded.is_set():
+        raise MediaToolError("FFprobe diagnostic output exceeds the 1 MiB limit.")
+    if timed_out:
+        raise subprocess.TimeoutExpired(command, timeout_seconds)
+
+    stdout = bytes(stdout_data).decode("utf-8", errors="replace")
+    stderr = bytes(stderr_data).decode("utf-8", errors="replace")
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command, stderr=stderr)
+    return subprocess.CompletedProcess(command, process.returncode, stdout=stdout, stderr=stderr)
 
 def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
     _validate_timeout(timeout_seconds)
@@ -58,10 +142,7 @@ def probe_media(path: str | Path, timeout_seconds: int = 30) -> MediaInfo:
         "-of", "json", str(source),
     ]
     try:
-        result = subprocess.run(
-            command, check=True, capture_output=True, text=True,
-            timeout=timeout_seconds, shell=False,
-        )
+        result = _run_ffprobe_bounded(command, timeout_seconds)
         payload = json.loads(result.stdout)
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
         raise MediaToolError(f"ffprobe failed: {exc}") from exc

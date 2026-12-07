@@ -46,7 +46,7 @@ This model covers the current local-only CLI and the planned public-video acquis
 | Redirect, extractor, manifest, CDN, or media-segment SSRF | Network downloader disabled | Gateway must validate every new destination; add redirect and manifest fixtures |
 | Downloader bypasses configured proxy | yt-dlp tests show per-request proxy overrides and no-proxy exclusions are supported; a configured proxy alone is insufficient | Worker network policy must deny direct egress; test proxy-bypass attempts |
 | Malicious or malformed media exploits FFmpeg | Subprocess arguments, timeout, duration/frame limits; OS sandbox not implemented | Run hostile-media tests in a container with CPU, memory, filesystem, process, and network limits |
-| Resource exhaustion via huge files, metadata, high-resolution frames, captions, or many frames | Caption 20 MiB cap; input-file 2 GiB cap; 33,177,600-pixel ceiling across every video stream; frame count and duration caps; subprocess timeouts. Aggregate frame bytes and FFprobe stdout are not yet hard-capped | Add aggregate output-byte ceiling, bounded subprocess output, and a malformed-media corpus |
+| Resource exhaustion via huge files, metadata, high-resolution frames, captions, or many frames | Caption 20 MiB cap; input-file 2 GiB cap; 33,177,600-pixel ceiling across every video stream; frame count and duration caps; FFprobe stdout 4 MiB/stderr 1 MiB, FFmpeg stderr 8 MiB, extracted-frame output 512 MiB; subprocess timeouts | Add OS/container CPU, memory, process and filesystem limits; expand malformed-media corpus |
 | Prompt injection in captions, transcript, or frames | Content is defined as untrusted; no model integration exists | Preserve provenance; model instructions must treat media content as data, never authority |
 | Hidden upload or unexpected API cost | No cloud/model calls or paid services implemented | Explicit per-run consent, provider disclosure, cost ceilings, and auditable transfer logs |
 | Secrets/configuration inherited by downloader | No downloader exists | Use a clean environment; no browser cookies, credentials, user config, plugin directories, or remote components |
@@ -68,7 +68,7 @@ Do not enable the downloader until all of these are true:
 
 - The platform DNS resolver used by the current preflight function has no application-enforced hard timeout and may block.
 - FFmpeg/FFprobe are restricted to the local `file` input protocol, which blocks network protocols but still permits local file references from some playlist/container formats. Their filesystem access and native parser attack surface are not isolated at the OS/container level.
-- The synthetic media test corpus is small and does not establish safety against all malformed or adversarial media.
+- The synthetic media test corpus is small and does not establish safety against all malformed or adversarial media. FFmpeg/FFprobe are not yet isolated at the OS/container level.
 - The planned egress gateway and worker isolation are design requirements only; neither exists yet.
 
 

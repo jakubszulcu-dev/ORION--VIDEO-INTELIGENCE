@@ -32,7 +32,8 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 - [ ] Validate every connection destination, redirect, extractor request, manifest, and media segment (including DNS-rebinding protection).
 - [ ] Add optional yt-dlp adapter only after the complete outbound network boundary is verified.
 - [x] Enforce a 2 GiB local input-file ceiling and a 33,177,600-pixel per-frame ceiling for local media.
-- [ ] Enforce aggregate extracted-frame byte limits, bounded FFprobe output, and downloader duration/byte-size/wall-clock/playlist limits.
+- [x] Enforce a 512 MiB aggregate extracted-frame output ceiling and bounded FFprobe stdout/stderr plus FFmpeg stderr capture.
+- [ ] Enforce downloader duration/byte-size/wall-clock/playlist limits.
 - [ ] Prefer native captions and preserve source attribution.
 - [ ] Document supported sources and legal/platform restrictions.
 
@@ -52,5 +53,5 @@ Documentation, scope, architecture, privacy and security baseline. Completed on 
 ## Phase 5 — Hardening
 - [x] Initial working threat model documented in `docs/THREAT_MODEL.md`.
 - [ ] Independent security review and sandbox verification.
-- [ ] Resource isolation, rate limits, audit logs.
+- [ ] OS/container CPU, memory, process, and filesystem isolation; rate limits and audit logs.
 - [ ] Reproducible packaging and end-to-end tests.

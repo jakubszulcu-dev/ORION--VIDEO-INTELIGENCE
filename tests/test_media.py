@@ -353,3 +353,64 @@ def test_ffmpeg_stderr_limit_is_enforced(tmp_path):
         pytest.raises(MediaToolError, match="diagnostic output exceeds"),
     ):
         _run_ffmpeg_bounded(["ffmpeg"], tmp_path, 5)
+
+
+
+def test_ffprobe_stdout_limit_is_enforced(tmp_path):
+    class FakeProcess:
+        returncode = 0
+
+        def __init__(self, command, **kwargs):
+            self.stdout = io.BytesIO(b"123456")
+            self.stderr = io.BytesIO(b"")
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -15
+
+        def kill(self):
+            self.returncode = -9
+
+    with (
+        patch("orion_video.media.MAX_FFPROBE_STDOUT_BYTES", 4),
+        patch("orion_video.media.subprocess.Popen", side_effect=FakeProcess),
+        pytest.raises(MediaToolError, match="metadata output exceeds"),
+    ):
+        from orion_video.media import _run_ffprobe_bounded
+
+        _run_ffprobe_bounded(["ffprobe"], 5)
+
+
+def test_ffprobe_stderr_limit_is_enforced(tmp_path):
+    class FakeProcess:
+        returncode = 0
+
+        def __init__(self, command, **kwargs):
+            self.stdout = io.BytesIO(b"{}")
+            self.stderr = io.BytesIO(b"123456")
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -15
+
+        def kill(self):
+            self.returncode = -9
+
+    with (
+        patch("orion_video.media.MAX_FFPROBE_STDERR_BYTES", 4),
+        patch("orion_video.media.subprocess.Popen", side_effect=FakeProcess),
+        pytest.raises(MediaToolError, match="diagnostic output exceeds"),
+    ):
+        from orion_video.media import _run_ffprobe_bounded
+
+        _run_ffprobe_bounded(["ffprobe"], 5)

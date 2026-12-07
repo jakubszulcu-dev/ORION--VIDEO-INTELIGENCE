@@ -22,7 +22,7 @@ Video files, captions, subtitles, transcripts, filenames, metadata, and web page
 - Only local filesystem paths are accepted; URL downloading and outbound media requests are not implemented.
 - FFprobe and FFmpeg are launched with argument arrays and `shell=False`.
 - FFprobe and FFmpeg input protocols are restricted to `file`, preventing local playlists/manifests from initiating HTTP/HTTPS/other network fetches through FFmpeg. Metadata output is limited with `-show_entries`.
-- FFprobe and FFmpeg operations share one total probe-plus-extraction timeout; frame extraction runs as one bounded FFmpeg process.
+- FFprobe and FFmpeg operations share one total probe-plus-extraction timeout; frame extraction runs as one bounded FFmpeg process. FFprobe stdout is capped at 4 MiB and stderr at 1 MiB; FFmpeg stderr is capped at 8 MiB.
 - Failed extraction removes only its newly created run directory.
 - Frame extraction rejects intervals outside valid numeric bounds, caps output at 1,000 frames, and rejects media longer than six hours.
 - Frame outputs are written under a newly created per-run directory and FFmpeg's no-overwrite option is enabled.
@@ -35,7 +35,7 @@ Video files, captions, subtitles, transcripts, filenames, metadata, and web page
 
 - FFmpeg is a complex parser for untrusted media. Protocol restrictions prevent network protocols but do not sandbox filesystem access or native parser vulnerabilities. The current CLI does not sandbox FFmpeg at the OS/container level. For hostile media, use a dedicated isolated process/container with CPU, memory, filesystem, and network restrictions.
 - The test corpus is synthetic and small. Real-world codec, variable-frame-rate, malformed-container, and unusual-stream testing remains necessary.
-- Input files are capped at 2 GiB and every reported video stream is capped at 33,177,600 pixels per frame. Aggregate extracted-frame output bytes and FFprobe stdout capture are not yet hard-capped. A large or adversarial local media file can still consume substantial memory, CPU, or disk despite the remaining duration, frame-count, and timeout limits.
+- Input files are capped at 2 GiB, every reported video stream is capped at 33,177,600 pixels per frame, FFprobe output is capped, and extracted-frame output is capped at 512 MiB. A large or adversarial local media file can still consume substantial CPU and filesystem resources; OS/container isolation is not yet implemented.
 - The current CLI is not a network service and has no authentication/API surface. Reassess authentication, authorization, rate limits, and SSRF before adding a service or URL ingestion.
 
 ## Privacy defaults
