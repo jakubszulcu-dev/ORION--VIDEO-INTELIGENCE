@@ -2,6 +2,30 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## KVM probe and supported-host decision — 2026-12-07
+
+- The [first runner probe](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/47806178161)
+  returned EACCES. The [second probe](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/47806285108)
+  confirmed that `/dev/kvm` exists as `root:kvm 0660`, but the runner account is not
+  in `kvm` and passwordless group-scoped sudo is unavailable. Neither probe booted
+  an OS or changed device permissions. Close the accelerated hosted-QEMU path for
+  this runner; this is not a claim about all GitHub runner configurations.
+- Preferred next test host: an x86_64 Fedora guest or standalone host with SELinux
+  enforcing, at least 4 GiB RAM as a practical starting budget, and a non-root
+  systemd user session. Measure `getenforce`, rootless Podman preflight and the
+  effective container cgroup and LSM state before any media smoke test.
+- Verify the official Fedora image checksum and signature if a VM needs to be
+  provisioned. The official download page lists Fedora Cloud 45 as current.
+- Consider a private SELinux relabel only on ORION-created, private staging paths
+  after validating their identity. Never relabel a home directory or turn labeling
+  off. Prefer the no-writable-bind frame stream for the eventual runtime.
+- GitHub documents no support guarantees for nested virtualization. Sources:
+  [GitHub runner documentation](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners),
+  [Fedora Cloud images](https://fedoraproject.org/cloud/download/),
+  [Podman volume labeling](https://docs.podman.io/en/latest/markdown/podman-run.1.html).
+- No deployment, hardware connection, registration of a personal machine as a runner,
+  or test on real user media took place.
+
 ## Latest checkpoint — 2026-12-07, tested build, private staging and bounded stream
 
 - OCI run [47805192924](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/47805192924)
