@@ -44,7 +44,8 @@ The requested “80% ready” is a milestone, not an estimate rounded up from co
   The retry keeps the guest and build offline; the APT dry run only confirms path
   handling, not image build or runtime. The first corrected run succeeded in unpacking
   and configuring FFmpeg but reached its build timeout before producing an image ID;
-  the next diagnostic build reuses the same verified packages with a longer build cap.
+  the longer build completed. The Fedora smoke then failed at the enforced SELinux
+  label check before FFprobe or frame extraction.
 - Synthetic job lifecycle work on the separate prototype branch has passed local
   tests. Its example report explicitly marks analysis as not performed. It is not
   a deployed job service.

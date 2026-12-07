@@ -3,6 +3,23 @@
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
 
+## Current handoff: backend evidence, iPhone acceptance ahead — 2026-12-07
+
+- Mobile prototype `ae0d2a3a54de2b5832f414010750cf6552969a2d` passed
+  [45 Python and 12 JavaScript checks](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/47843591409).
+  A lost reply and reconnect recover the same example report/job by ID. This is
+  a loopback Fetch test, not the Safari end-to-end.
+- Offline FFmpeg diagnostic build succeeded; the real Fedora smoke stopped at
+  the SELinux label check before FFprobe or frames. Rootless Fedora readiness and
+  the earlier bare Debian MCS result remain distinct. See the [bounded test log
+  summary and guarded label-parser follow-up](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/blob/2916ae426f9efe8b089e3d9bffb4d0ee697e18d5/docs/BLACK_BOX.md#ffmpeg-diagnostic-image-built-selinux-smoke-stopped--2026-12-07).
+- For owner acceptance follow `docs/PRIVATE_IPHONE_ACCEPTANCE.md`. Don't class
+  any build, unit test, or synthetic report as a working end-to-end iPhone product.
+  `main` remains untouched. Follow-up priority: rerun diagnostic label check with
+  escaped evidence; then verify isolated frames and join the private owner flow.
+
+
+
 ## Frame-output acceptance prerequisite — 2026-12-07
 
 - Added `frame_packets.index_packets`: parses the fixed FFmpeg 7.1 MPJPEG wrapper
