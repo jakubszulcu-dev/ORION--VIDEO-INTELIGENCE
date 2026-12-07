@@ -184,3 +184,34 @@ exit status before publishing results. The legacy bind-based smoke test is diagn
 Hosted OCI run 47805192924 built the candidate image and inventoried FFmpeg
 `7:7.1.6-0+deb13u1`. Its media test did not run because the rootless Podman preflight
 reported no available AppArmor/SELinux enforcement. Do not waive this gate.
+
+## Fedora-only synthetic diagnostic
+
+Use a dedicated non-root x86_64 Fedora account, rootless Podman and SELinux in
+`Enforcing` mode. From this checkout run the read-only readiness check first:
+
+```sh
+PYTHONPATH=src python3 -m orion_video.fedora_readiness
+```
+
+If readiness passes, build the local candidate from pinned inputs and run the test.
+The build fetches public dependencies; the diagnostic container has no network and
+cannot pull an image. The scratch directory is private and disposable.
+
+```sh
+scratch=$(mktemp -d)
+/usr/bin/podman --remote=false build --platform linux/amd64 --iidfile "$scratch/worker.iid" \
+   -f packaging/media-worker/Containerfile packaging/media-worker
+PYTHONPATH=src python3 scripts/oci_smoke.py --fedora "$scratch/worker.iid"
+```
+
+`--fedora` checks readiness before reading the image ID. It requests
+[private relabeling](https://docs.podman.io/en/stable/markdown/podman-create.1.html)
+only for the diagnostic's freshly generated synthetic input and empty output
+directories. It does not modify user paths, the production planner, or global
+SELinux policy. It requires a running process label with `container_t` and an MCS
+category pair. This is not a two-container test of MCS separation: that still
+requires positive access to each private input and denial of the other fixture
+under distinct, simultaneously reserved categories. This mode also does not verify
+production image approval, rootless worker integration, a byte ceiling on the
+diagnostic bind, or real media. Never disable enforcement to obtain a pass.

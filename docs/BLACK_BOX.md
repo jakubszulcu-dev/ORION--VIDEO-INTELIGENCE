@@ -3,6 +3,13 @@
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
 
+## Safari handoff and Fedora smoke preparation — 2026-12-07
+
+- Jakub reported completing the Safari demo resume check on iPhone. This is self-reported, not a device log. No real media was sent. The separate prototype HTTP runs at `5c8656ec5e2cfbcff90cc866479529a03ae2b457` passed (prototype run `47822166966`).
+- Added an opt-in Fedora smoke mode for the generated fixture only. Six userspace tests passed. The managed cloud command stopped before reading the image ID because `getenforce` is unavailable. Actual SELinux mount labeling, cgroups, FFmpeg and removal have not been verified on Fedora.
+- Next: use the documented Fedora readiness command, then build and run the synthetic smoke. Require a separate two-container MCS check and remaining production isolation gates before processing untrusted media.
+
+
 ## Fedora readiness command — 2026-12-07
 
 - One read-only first check for the Acer Fedora guest, run from the project root
