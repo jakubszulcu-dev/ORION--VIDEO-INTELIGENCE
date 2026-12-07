@@ -79,23 +79,42 @@ def plan_probe(image: str, source: Path) -> list[str]:
     ]
 
 
-def plan_frames(
-    image: str, source: Path, output: Path, *, interval_seconds: float, frame_count: int
-) -> list[str]:
-    """Plan extraction with fixed worker paths and bounded, typed arguments."""
+def _frame_parameters(interval_seconds: float, frame_count: int) -> list[str]:
     if type(frame_count) is not int or not 1 <= frame_count <= 1000:
         raise WorkerPlanError("Frame count must be an integer from 1 to 1000.")
     if not math.isfinite(interval_seconds) or not 0.001 <= interval_seconds <= 21_600:
         raise WorkerPlanError("Frame interval must be between 0.001 and 21600 seconds.")
+    return [
+        "-nostdin", "-hide_banner", "-nostats", "-v", "info",
+        "-protocol_whitelist", "file", "-i", _INPUT,
+        "-map", "0:V:0", "-an", "-sn", "-dn",
+        "-vf", f"fps={1 / interval_seconds:.9f},showinfo", "-frames:v", str(frame_count),
+    ]
+
+
+def plan_frames(
+    image: str, source: Path, output: Path, *, interval_seconds: float, frame_count: int
+) -> list[str]:
+    """Plan extraction with fixed worker paths and bounded, typed arguments."""
     prefix = _create_prefix(image, source)
     run_dir = _private_path(output, directory=True)
     return [
         *prefix,
         "--mount", f"type=bind,src={run_dir},dst={_OUTPUT},ro=false,bind-nonrecursive",
         "--entrypoint=/usr/bin/ffmpeg", image,
-        "-nostdin", "-hide_banner", "-nostats", "-v", "info",
-        "-protocol_whitelist", "file", "-i", _INPUT,
-        "-map", "0:V:0", "-an", "-sn", "-dn",
-        "-vf", f"fps={1 / interval_seconds:.9f},showinfo", "-frames:v", str(frame_count),
+        *_frame_parameters(interval_seconds, frame_count),
         "-start_number", "0", "-q:v", "3", "-n", f"{_OUTPUT}/frame_%04d.jpg",
+    ]
+
+
+def plan_frame_stream(
+    image: str, source: Path, *, interval_seconds: float, frame_count: int,
+) -> list[str]:
+    """Plan framed MJPEG to stdout with no writable host mount."""
+    parameters = _frame_parameters(interval_seconds, frame_count)
+    return [
+        *_create_prefix(image, source),
+        "--entrypoint=/usr/bin/ffmpeg", image, *parameters,
+        "-c:v", "mjpeg", "-q:v", "3", "-f", "mpjpeg",
+        "-boundary_tag", "orion-frame", "pipe:1",
     ]

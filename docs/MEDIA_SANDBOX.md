@@ -31,7 +31,7 @@ Every worker invocation must enforce all of the following (exact runtime flags m
 - Explicit CPU quota, memory limit, memory+swap ceiling, PID limit, and open-file limit. Verify that the runtime actually enforces these limits through the host cgroup configuration; reject configurations that merely accept flags without enforcing them.
 - Small bounded `/tmp` tmpfs with `noexec,nosuid,nodev`.
 - Mount only the exact resolved input file read-only at a fixed in-container path.
-- For frame extraction, mount only the newly created per-run output directory read-write at a fixed path. FFprobe receives no writable host mount.
+- Prefer streaming frames over stdout into a bounded host spool, with no writable host bind. The earlier writable per-run bind is now a diagnostic profile, not a production byte ceiling. FFprobe receives no writable host mount.
 - No devices, privileged mode, host PID/IPC namespaces, host root mounts, or runtime socket mounts.
 - Fixed in-container executable paths and argument arrays; no shell, user-controlled entrypoint, or inherited host environment.
 
@@ -164,3 +164,23 @@ file invisibility, a closed host loopback path, and removal after timeout. It fa
 missing privileges or absent enforcement instead of switching to host FFmpeg. It is
 not the runtime adapter and does not assert a hard filesystem byte quota, strong
 staging or full external network coverage. It must not be used with user media.
+
+
+## Candidate production staging and output design
+
+`oci_staging.py` stages a stream already authorized by the caller inside a dedicated
+worker-owned 0700 directory. It avoids traversing untrusted staging ancestors, does
+not accept an upload filename as a path, caps accepted bytes, and rechecks input and
+directory identities before create. Keep staging alive until the OCI job is removed.
+It is not a general guarantee against other processes using the same worker UID.
+
+`plan_frame_stream` sends fixed multipart JPEG framing over stdout, with no writable
+host bind. `collect_frame_stream` limits the total bytes in a private spool, including
+the frame headers, and exposes no partial bytes when that ceiling is crossed. The future
+runtime owner must drain diagnostic output concurrently, enforce the deadline, stop and
+remove the container on overflow, and validate frame structure, count, timestamps and
+exit status before publishing results. The legacy bind-based smoke test is diagnostic only.
+
+Hosted OCI run 47805192924 built the candidate image and inventoried FFmpeg
+`7:7.1.6-0+deb13u1`. Its media test did not run because the rootless Podman preflight
+reported no available AppArmor/SELinux enforcement. Do not waive this gate.

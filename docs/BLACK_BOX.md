@@ -2,6 +2,23 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## Latest checkpoint — 2026-12-07, tested build, private staging and bounded stream
+
+- OCI run [47805192924](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/47805192924)
+  on `2a5e25e` successfully built the local worker image and inventoried packages;
+  FFmpeg `7:7.1.6-0+deb13u1` was installed. Podman again reported neither AppArmor
+  nor SELinux, so the real media isolation test did not start. No gate was bypassed.
+- Added private staging for already-authorized binary streams. It rejects unsafe
+  ancestors, enforces an input byte ceiling and exposes a pre-create identity check.
+- Added a candidate stdout-only frame plan and byte-limited private spool. No writable
+  host bind is needed for this path. Oversized streams fail without exposing a partial
+  result. Neither component is wired into the production CLI.
+- Local tests: 153 passed, including a real FFmpeg synthetic stdout test and its
+  over-budget rejection; Ruff passed. This does not attest the Podman path.
+- Next: find a supported rootless Podman host with a verified effective LSM policy
+  (for example SELinux enforcing), run the actual canary, and wire fail-closed
+  process lifecycle, stream validation, and cleanup. No uploads, deployment, or merge.
+
 ## Hosted-runner outcome — 2026-12-07
 
 - OCI smoke run [47805087077](https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/47805087077)

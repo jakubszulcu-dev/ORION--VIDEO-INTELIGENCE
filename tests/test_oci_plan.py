@@ -130,3 +130,15 @@ def test_reject_unsafe_output(job, kind):
 def test_reject_unbounded_frame_parameters(job, interval, frames):
     with pytest.raises(WorkerPlanError):
         plan_frames(IMAGE, *job, interval_seconds=interval, frame_count=frames)
+
+
+def test_frame_stream_has_no_writable_host_mount(job):
+    from orion_video.oci_plan import plan_frame_stream
+
+    source, output = job
+    plan = plan_frame_stream(IMAGE, source, interval_seconds=1, frame_count=4)
+    assert plan.count("--mount") == 1
+    assert all(str(output) not in arg for arg in plan)
+    assert plan[plan.index("--mount") + 1].endswith("ro=true,bind-nonrecursive")
+    assert plan[-5:] == ["-f", "mpjpeg", "-boundary_tag", "orion-frame", "pipe:1"]
+    assert plan[plan.index("-frames:v") + 1] == "4"
