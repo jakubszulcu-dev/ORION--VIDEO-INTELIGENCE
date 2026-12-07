@@ -3,6 +3,33 @@
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
 
+## iPhone acceptance and offline FFmpeg recovery — 2026-12-07
+
+- Jakub explicitly selected Safari on his iPhone as the product acceptance device.
+  `docs/PRIVATE_IPHONE_ACCEPTANCE.md` records evidence and required gates. Continue
+  independently in approved reversible scope, use a testable claim, fix the root
+  cause, and capture exact evidence/next steps. No unrelated project or main edits.
+- The separate mobile branch has static Safari resume evidence (self-reported)
+  and local SQLite HTTP fixtures. Synthetic job changes are at `13f7828aed0a5b85ac15d6b52a5802ff8741fc6b`.
+  Prototype CI 47842312345 passed (44 Python tests, 12 JavaScript tests); keep this
+  distinction: example reports are not analysis output.
+- Verified ORION readiness and two-container own/peer separation on a disposable
+  x86_64 Fedora 45 guest in TCG (SELinux Enforcing, Podman 6.1.3, explicit delegation
+  on the unprivileged transient service). Debian base manifest
+  `sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d`.
+  That experiment had no FFmpeg, no real media upload and no new hosted runner.
+- For offline FFmpeg, verified 207 signed-snapshot package hashes; package list
+  SHA-256 `7880dcd3f978f5928dbf8271a4868fe63f1c34f6a65cb61e8c8d3755c50ef3cf`.
+  First build exited 100 because APT used a nonabsolute package pathname. Reproduced
+  with `--no-download`; omitting the flag yielded valid full package paths in an
+  isolated dry run. The guest has no NIC and Podman build uses `--network=none --pull=never`.
+  Corrected retry: APT configured the pinned FFmpeg version; build reached its 220s
+  deadline before emitting an image ID (exit 124). The next isolated run uses the
+  same inputs and a bounded 440s build, without extending worker timeout controls.
+  Wait for real runtime evidence before updating the acceptance status.
+
+
+
 ## Two-container SELinux preparation — 2026-12-07
 
 - Added `scripts/fedora_mcs.py` and five userspace tests. It checks matching own file/process labels, different live MCS pairs, readable own markers, an actual permission denial on the peer, and confirmed cleanup. It takes only the locally built candidate image ID, not user media.
