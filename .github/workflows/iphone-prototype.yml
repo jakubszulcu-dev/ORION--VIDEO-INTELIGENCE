@@ -22,5 +22,5 @@ jobs:
         run: node --test upload-machine.test.mjs demo-flow.test.mjs
       - name: Check browser entry-point syntax
         run: node --check app.mjs
-      - name: Test in-memory and durable upload protocol
-        run: python3 -m unittest -v test_server_sandbox test_durable_upload
+      - name: Test synthetic upload protocol including loopback HTTP
+        run: python3 -m unittest -v test_server_sandbox test_durable_upload test_http_fixture

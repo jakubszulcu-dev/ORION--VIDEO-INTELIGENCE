@@ -36,3 +36,11 @@ Implemented `durable_upload.py` as a deliberately tiny adapter reusing the exist
 Run `python3 -m unittest -v test_server_sandbox test_durable_upload`. Tests force child process exits before and after commit; the caller checks the reopened database and retries. The cancellation tests coordinate independent connections in both orders, including cancellation while a write is already in its transaction. The synthetic bytes are cleared from logical state only; this does not certify physical erasure from SQLite pages or backups, power-loss recovery, or behavior with separate object storage and a real job queue.
 
 Next: validate the contract through a private local HTTP test harness with synthetic bytes and deliberate response drops. The iPhone Site, `main`, and the media worker are unchanged; no real media or deployment is enabled.
+
+### Loopback HTTP check
+
+`http_fixture.py` opens only a temporary loopback port and uses synthetic bearer identities. It is not a deployed service, a browser login, or a full implementation of the mobile API contract. `synthetic-http-client.mjs` uses the Web Fetch interface; its integration test uses Node, not iPhone Safari. No changes were made to the deployed iPhone demo.
+
+Run `python3 -m unittest -v test_http_fixture` with Node available. The acceptance checks use 6 ASCII bytes, not a film. They prove that a broken mid-chunk request is not counted, a committed chunk remains listed after a lost response and reopening the database, and a client can skip resending it. The client also safely repeats completion when its response is lost. After cancellation the same upload cannot publish a late part or finalize. Access checks cover synthetic identities and grants only.
+
+Before accepting real media: verify the existing demo on Safari on an actual iPhone, then pass the rootless Podman/SELinux worker gates on a suitable host. The fixture is not a substitute for production authentication, durable storage integration, actual worker lifecycle, or retention evidence.
