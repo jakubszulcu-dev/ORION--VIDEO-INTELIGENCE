@@ -1,7 +1,14 @@
 # ORION Video — prototype for iPhone
 
-A static synthetic 5-part upload simulator. There is no backend, file picker, media transfer, or external request after the page assets load. State lives in the current browser. No changes were made to the production-oriented branch.
+Private static demo; no backend, file picker, media transfer, or external requests after the page assets load. Synthetic progress lives in the current browser. No changes were made to main or the worker branch.
 
-The immutable shared benchmark brief and tests are on commit 6516a0ec843308f6a9f8a6a4168924c8f4691713. The candidate exposes two pure functions with no dependencies. Run `node --test upload-machine.test.mjs` from this directory. The six cases cover idle, interruption after 3 parts, reload-compatible state, duplicate resume, reset and immutability.
+## What to try
+- Start: 3 of 5 fictitious parts complete before a simulated interruption.
+- Resume: only parts 4 and 5 run; a clearly marked example report appears at 5/5.
+- Cancel during running or the interruption: progress is cleared, late ticks cannot restore it, and reload does not resurrect the run. Start a new independent attempt if desired.
+- Reset after successful completion: no stale report is shown.
 
-The browser flow was verified in cloud Chrome: 0 → stop at 3 → reload preserves 3 → resume to 5 → reset. Real iPhone Safari verification is pending. This is not a test of SELinux, FFmpeg or real upload. Claude's separate candidate is pending.
+## Verification
+Run `node --test upload-machine.test.mjs demo-flow.test.mjs` from this directory. The original signed-off comparison fixture was not changed; see BENCHMARK.md. The new tests cover cancellation, consistent restore, and report visibility.
+
+All 12 automated cases passed in Node v24.22.3. Verified in cloud Chrome: stopped at 3, cancelled, reloaded and remained cancelled; a fresh run resumed to 5 and showed the report. Actual iPhone Safari verification is pending. These are not tests of SELinux, FFmpeg or real upload.

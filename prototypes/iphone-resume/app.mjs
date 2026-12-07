@@ -1,35 +1,23 @@
-import { initialUpload, transition } from "./upload-machine.mjs";
+import { initialUpload } from "./upload-machine.mjs";
+import { restoreDemo, shouldShowReport, transitionDemo } from "./demo-flow.mjs";
 
 const key = "orion-demo-resume-v1";
-const standard = [1, 2, 3, 4, 5];
 const view = {
   idle: ["Gotowe do próby", "Pięć fikcyjnych części. Żaden plik nie zostanie wysłany.", "Rozpocznij próbę"],
   running: ["Trwa symulacja", "Potwierdzamy kolejne części filmu testowego.", "Przesyłanie…"],
   paused: ["Połączenie przerwane", "Zachowaliśmy części 1–3. Stuknij Wznów, aby dokończyć tylko części 4 i 5.", "Wznów"],
-  complete: ["Gotowe: 5 z 5 części", "Części 1–3 nie zostały powtórzone. Symulacja przesłała po wznowieniu tylko 4 i 5.", "Zacznij od nowa"],
+  complete: ["Gotowe: 5 z 5 części", "Części 1–3 nie zostały powtórzone. Przykładowy raport jest poniżej.", "Zacznij od nowa"],
+  cancelled: ["Próba anulowana", "Wyczyściliśmy postęp tej symulacji. Możesz rozpocząć nową próbę.", "Nowa próba"],
 };
 
 function restore() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (!saved || typeof saved !== "object") return initialUpload();
-    const n = saved.confirmed?.length;
-    if (!Number.isInteger(n) || n < 0 || n > 5) return initialUpload();
-    const expected = JSON.stringify(standard.slice(0, n));
-    if (JSON.stringify(saved.confirmed) !== expected || JSON.stringify(saved.attempts) !== expected) {
-      return initialUpload();
-    }
-    const phase = n === 5 ? "complete" : n === 3 && saved.phase === "paused" ? "paused"
-      : saved.phase === "running" && n < 5 ? "running" : "idle";
-    if (phase === "idle") return initialUpload();
-    return { phase, confirmed: saved.confirmed, attempts: saved.attempts };
-  } catch {
-    return initialUpload();
-  }
+  try { return restoreDemo(localStorage.getItem(key)); }
+  catch { return initialUpload(); }
 }
 
 const primary = document.querySelector("#primary");
-const reset = document.querySelector("#reset");
+const cancel = document.querySelector("#cancel");
+const report = document.querySelector("#report");
 const progress = document.querySelector("#progress");
 const count = document.querySelector("#progress-num");
 const status = document.querySelector("#status");
@@ -58,13 +46,14 @@ function render() {
     primary.textContent = button;
   }
   primary.disabled = state.phase === "running";
-  reset.hidden = !["paused", "running"].includes(state.phase);
+  cancel.hidden = !["paused", "running"].includes(state.phase);
+  report.hidden = !shouldShowReport(state);
   if (state.phase === "running") timer = setTimeout(() => dispatch("tick"), 440);
 }
 
 function dispatch(event) {
   const prior = state.phase;
-  state = transition(state, event);
+  state = transitionDemo(state, event);
   try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* simulation still works */ }
   render();
   if (event === "tick" && prior !== state.phase) primary.focus({ preventScroll: true });
@@ -73,10 +62,10 @@ function dispatch(event) {
 primary.addEventListener("click", () => {
   if (state.phase === "idle") dispatch("start");
   else if (state.phase === "paused") dispatch("resume");
-  else if (state.phase === "complete") dispatch("reset");
+  else if (["complete", "cancelled"].includes(state.phase)) dispatch("reset");
 });
-reset.addEventListener("click", () => {
-  dispatch("reset");
+cancel.addEventListener("click", () => {
+  dispatch("cancel");
   primary.focus({ preventScroll: true });
 });
 render();
