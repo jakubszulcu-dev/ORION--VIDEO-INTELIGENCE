@@ -2,6 +2,22 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## Latest checkpoint — 2026-12-07, Podman host preflight and build inputs
+
+- Resumed from `a710d1a678861dfd4d864444d34298d2a69c9e08`; push CI `47795002511`
+  and PR CI `47795012533` both passed with 93 tests on that baseline.
+- Added a bounded, local-only Podman host preflight and a validator for effective cgroup
+  measurements. The actual preflight rejected this development host (no Podman);
+  live OCI isolation was not tested. No fallback or CLI behavior was added.
+- Added 39 tests; local suite: 132 passing, Ruff clean. The Podman tests use synthetic
+  replies and small subprocess fixtures, not a real container.
+- Recorded the digest-verified Debian OCI base manifest and signed Debian package
+  metadata in `docs/MEDIA_SANDBOX.md`. A mismatched index was rejected; the by-hash
+  copy matched the trusted Release metadata.
+- Next: build and SBOM the final image, verify the real Podman runtime and effective
+  container checks, and implement fail-closed create/start/stop/remove logic before
+  wiring anything to the CLI. Draft PR only. No deployment, merge or user media.
+
 ## Latest checkpoint — 2026-12-07, candidate OCI command planner
 
 - Scope: a private single-user iPhone workflow. Keep draft PR #1 unmerged and

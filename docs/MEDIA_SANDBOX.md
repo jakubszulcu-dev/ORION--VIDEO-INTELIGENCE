@@ -1,6 +1,6 @@
 # Local media worker sandbox specification
 
-**Status:** The candidate Podman command planner is unit-tested but does not execute containers. The current CLI still executes FFmpeg/FFprobe directly on the host. Do not pass untrusted media to that CLI or treat the planner as a live sandbox.
+**Status:** The candidate Podman command planner and host preflight are unit-tested but do not execute containers. The current CLI still executes FFmpeg/FFprobe directly on the host. Do not pass untrusted media to that CLI or treat the planner as a live sandbox.
 
 ## Scope and trust boundary
 
@@ -111,3 +111,39 @@ network/filesystem/resource isolation on the supported host and confirm containe
 on timeout/cancel. No worker image or approved runtime host is selected yet.
 
 Flag reference: [Podman create documentation](https://docs.podman.io/en/latest/markdown/podman-create.1.html).
+
+## Host preflight and candidate build inputs — 2026-12-07
+
+`src/orion_video/oci_preflight.py` calls only local `podman info` on a non-root Linux host,
+limits its output and wait time, and rejects remote/rootful Podman, insufficient cgroup
+controllers, disabled seccomp, or absence of both AppArmor and SELinux. A separate validator
+checks CPU, memory, swap and PID values supplied by the future trusted kernel-side canary.
+Ordinary unit tests do not attest a particular kernel, container, or security profile.
+The development host did not have Podman; the actual preflight rejected it without starting
+any media process. The host-path CLI is unchanged.
+
+Candidate pins (Linux/amd64 only; these are build inputs, not an approved worker image):
+
+- Docker Official Image `debian:trixie-20261123-slim`: index
+  `sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0`,
+  Linux/amd64 manifest
+  `docker.io/library/debian@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d`.
+  Fetched both manifest responses from the registry and checked their byte digests.
+  The subsequent fetch of the config blob timed out, so layers and config were not verified.
+- Package archives: Debian and Debian Security snapshots at `20261207T000000Z`,
+  suites `trixie` and `trixie-security`. Both InRelease signatures verified against the
+  installed Debian archive keyring.
+- The security index obtained at its plain URL did not match the hash in InRelease.
+  Rejected it; fetched the immutable by-hash index and verified SHA-256
+  `bb9c0715a28d6e85ce607e1489b46f50e167185f10778f78a60a91a413ca97ca`.
+  That verified index records FFmpeg `7:7.1.6-0+deb13u1`, amd64, package SHA-256
+  `163a972a27fd8d268f6ffbaceca82fd3be0bcb47b1150fbdd0377867862384b3`. The downloaded
+  package matched the checksum and reported the expected package, version and architecture.
+- Next gate: build from these or newer independently verified inputs, confirm the full
+  dependency set and the final image digest, generate an SBOM, and test actual container
+  isolation and termination on a supported rootless Podman runner. Never replace a
+  checksum mismatch with an unchecked download or weaken the runtime checks.
+
+Primary sources: [Podman info](https://docs.podman.io/en/v4.9.3/markdown/podman-info.1.html),
+[Docker Official Image: Debian](https://hub.docker.com/_/debian),
+and [Debian Security snapshot](https://snapshot.debian.org/archive/debian-security/20261207T000000Z/).
