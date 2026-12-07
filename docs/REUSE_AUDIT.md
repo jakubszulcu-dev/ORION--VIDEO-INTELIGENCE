@@ -134,3 +134,18 @@ Hosting and video storage are not free to operate. Do not promise unlimited free
 - https://github.com/K-Dense-AI/scientific-agent-skills
 - https://github.com/browser-use/browser-use
 - https://github.com/cathrynlavery/diagram-design
+
+
+## Actual files vendored — 2026-12-07
+
+Copied verbatim:
+- Four defensive Apache-2.0 skills under `.agents/skills/`: container hardening, image hardening, indirect prompt-injection defense, and privacy impact assessment.
+- The upstream Apache-2.0 license text is included once at `.agents/skills/THIRD_PARTY_APACHE-2.0_LICENSE`, covering these copied skill files.
+- The unchanged CC0 1.0 Harness Review Checklist is at `docs/third_party/awesome-harness-engineering/HARNESS_CHECKLIST.md`, with its license file adjacent.
+- `.agents/skills/README.md` records provenance and safe-use limits.
+
+Pinned source revisions:
+- `mukul975/Anthropic-Cybersecurity-Skills`: `54a798831d2266a3ca61ce68a7acb80b81160d57` (Apache-2.0).
+- `ai-boost/awesome-harness-engineering`: `d1d59d67a42800619cf8fdd0e6d7ec84298e9e5b` (CC0 1.0).
+
+No offensive/SSRF exploitation skill, executable script, dependency, model, or cloud integration was copied or run. The copied documents are advisory and do not replace ORION-specific security tests. The other four repositories remain evaluation-only as described above.

@@ -293,3 +293,12 @@ Current GitHub verification at 2026-12-07 08:52 UTC:
 - PR #1 remains open, Draft, unmerged; head matches `bootstrap/v1`.
 - Push CI run `47723698019` and PR CI run `47723702303` for `0f5aeb9` both completed successfully. Push job steps for tests and lint passed.
 - Gmail search for an exact notification about `0f5aeb9` returned no matching thread. Broader Gmail results contained failed runs for older historical commits; do not attribute those failures to the current head.
+
+
+## Vendored guidance files — 2026-12-07
+
+- Added four verbatim Apache-2.0 defensive Agent Skills under `.agents/skills/` for container hardening, image hardening, indirect prompt injection, and privacy impact assessment. The upstream Apache license is included in `.agents/skills/THIRD_PARTY_APACHE-2.0_LICENSE`.
+- Added the unchanged CC0 1.0 Harness Review Checklist under `docs/third_party/awesome-harness-engineering/` with its license.
+- Added `.agents/skills/README.md` with provenance and guardrails. Skills are untrusted guidance, not executable authority; commands and claims must be checked against ORION's requirements. No upstream scripts were run.
+- Source commits are pinned in `docs/REUSE_AUDIT.md`. No GPL Agent Memory source, paid Browser Use cloud feature, OpenRouter image-generation skill, or offensive SSRF exploit skill was added.
+- This remains documentation and agent-guidance work. No product runtime behavior changed.
