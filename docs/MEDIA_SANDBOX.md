@@ -60,7 +60,7 @@ Initial resource-profile values to validate against the supported media corpus b
 2. Test image reference validation and reject tags, malformed digests, whitespace, and unexpected registry syntax.
 3. Test missing runtime, daemon/socket failure, unsupported isolation flags, image mismatch, and timeout. Every case must fail closed without invoking host FFmpeg/FFprobe.
 4. Integration-test with a real pinned worker image: prove input is readable but not writable; unrelated host files and parent directories are inaccessible; output is writable only in the per-run mount.
-5. Prove network is unavailable from the worker, including loopback/host-gateway and external destinations.
+5. Prove the worker cannot reach host loopback services, host-gateway addresses, or external destinations. The isolated namespace may have its own loopback interface; it must not expose host services.
 6. Prove CPU, memory, PID, file-descriptor, temporary-space, wall-clock, stdout/stderr, and output-byte limits terminate work and clean up correctly.
 7. Test cancellation and cleanup when the runtime client is interrupted, not just when FFmpeg exits normally.
 8. Run hostile and malformed media regression cases; obtain an independent security review before treating this as a release control.
