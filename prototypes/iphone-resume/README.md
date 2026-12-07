@@ -11,4 +11,4 @@ Private static demo; no backend, file picker, media transfer, or external reques
 ## Verification
 Run `node --test upload-machine.test.mjs demo-flow.test.mjs` from this directory. The original signed-off comparison fixture was not changed; see BENCHMARK.md. The new tests cover cancellation, consistent restore, and report visibility.
 
-All 12 automated cases passed in Node v24.22.3. Verified in cloud Chrome: stopped at 3, cancelled, reloaded and remained cancelled; a fresh run resumed to 5 and showed the report. Actual iPhone Safari verification is pending. These are not tests of SELinux, FFmpeg or real upload.
+All 12 automated cases passed in Node v24.22.3. Verified in cloud Chrome: stopped at 3, cancelled, reloaded and remained cancelled; a fresh run resumed to 5 and showed the report. On 2026-12-07 Jakub reported completing the requested iPhone Safari check: pause at 3/5, reload, resume. Self-reported; no device logs collected. This does not cover cancellation on a physical iPhone. These are not tests of SELinux, FFmpeg or real upload.
