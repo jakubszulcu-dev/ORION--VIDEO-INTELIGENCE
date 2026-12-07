@@ -3,6 +3,19 @@
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
 
+## Frame-output acceptance prerequisite — 2026-12-07
+
+- Added `frame_packets.index_packets`: parses the fixed FFmpeg 7.1 MPJPEG wrapper
+  without decoding images or exposing partial results. It requires exact
+  boundaries, bounded length and packet count, and JPEG start/end markers.
+  Returns offsets only after the whole bounded spool checks out. Five targeted
+  tests passed; not yet wired to live worker stdout or the Safari report.
+- Packet framing follows the [FFmpeg 7.1 muxer](https://ffmpeg.org/doxygen/7.1/mpjpeg_8c_source.html).
+  Still validate image dimensions, genuine frame timestamps, process exit and
+  container removal before making reports visible to the user.
+
+
+
 ## iPhone acceptance and offline FFmpeg recovery — 2026-12-07
 
 - Jakub explicitly selected Safari on his iPhone as the product acceptance device.
