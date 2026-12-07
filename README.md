@@ -76,3 +76,9 @@ orion-video captions ./captions.vtt
 ```
 
 The current MVP operates on local files only. It does not download URLs, transcribe audio, call an AI model, or upload media. Frame extraction requires FFmpeg/FFprobe installed separately; installing a similarly named Python package is not sufficient.
+
+
+## Mobile-first product direction
+
+ORION is intended to become usable from a smartphone by people who do not own a computer. The planned end-user client is a responsive web application / PWA; video processing will run in an isolated backend worker rather than on the phone. This is a product direction, not implemented functionality. There is currently no mobile UI, backend API, upload service, job queue, or public deployment. See [Mobile Product Specification](docs/MOBILE_PRODUCT_SPEC.md) and [Agent Operating Rules](AGENTS.md).
+

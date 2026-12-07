@@ -319,3 +319,14 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - No production PWA, backend API, upload service, queue, storage, OCI worker, or public deployment exists yet. The local CLI still runs FFmpeg/FFprobe on the host.
 - Next work: add explicit root-level agent operating rules and a testable mobile-first product specification, then move to the real fail-closed OCI worker implementation. Do not enable URL downloads or paid/cloud services.
 
+
+
+## Mobile and agent harness specification checkpoint — 2026-12-07 09:14 UTC
+
+- Added root `AGENTS.md` with source-of-truth documents, hard security boundaries, mobile-first acceptance criteria, verification workflow, third-party skill restrictions, and role split.
+- Added `docs/MOBILE_PRODUCT_SPEC.md` defining the phone-only journey, resumable uploads, private quarantine, worker boundary, privacy, quotas, deletion, and mobile-beta release gates.
+- Updated README to make mobile-first direction visible while explicitly stating the PWA/backend are not implemented.
+- Corrected `.agents/skills/README.md`: the upstream Apache license is included once centrally, not duplicated in each skill folder.
+- Latest verified code/documentation baseline before these docs-only changes: commit `b378fc23ef4226c2a115556dd70e2a67cbb733c7`, push CI `47786956082` and PR CI `47786966136` both PASS (tests + Ruff).
+- New documentation commit will trigger CI. `main` remains unchanged and PR #1 remains Draft/unmerged.
+- Next engineering work is the fail-closed OCI worker adapter. Do not claim sandboxing until a real pinned image and integration tests prove isolation. The phone-first PWA depends on the worker/API/storage security foundations; it is not yet a running app.

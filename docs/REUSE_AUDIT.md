@@ -157,3 +157,10 @@ No offensive/SSRF exploitation skill, executable script, dependency, model, or c
 - The skills include generic setup commands (including sudo/package installation examples). No command was executed. Skills remain untrusted advisory content; any proposed command must be independently reviewed against the project's sandbox design.
 - No obvious instruction to exfiltrate secrets or disable ORION's security boundary was identified in the inspected sections. This was a targeted manual spot-check, not a complete automated malware or supply-chain scan.
 - Corrected provenance clarification: one upstream Apache-2.0 LICENSE text is stored centrally at `.agents/skills/THIRD_PARTY_APACHE-2.0_LICENSE`; it is not duplicated into each skill directory.
+
+
+## Agent harness and mobile specification additions — 2026-12-07
+
+- Added root `AGENTS.md` to make project guardrails, verification expectations, third-party skill trust boundaries, and mobile acceptance criteria discoverable to coding agents.
+- Added `docs/MOBILE_PRODUCT_SPEC.md` as the product-level acceptance specification for phone-only use. It defines a resumable upload journey, private quarantine, per-job authorization, isolated worker processing, deletion, cost controls, and a realistic mobile beta gate.
+- These are design and workflow artifacts only; no mobile UI, API, upload, storage, queue, or deployment has been implemented.
