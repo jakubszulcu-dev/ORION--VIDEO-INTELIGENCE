@@ -1,0 +1,32 @@
+name: KVM capability probe
+on:
+  push:
+    branches: [bootstrap/v1]
+    paths: [".github/workflows/kvm-probe.yml"]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check KVM as the runner user without booting a guest
+        run: |
+          python3 - <<'PY'
+          import errno
+          import fcntl
+          import os
+
+          # Linux KVM UAPI: _IO(0xAE, 0x00) and _IO(0xAE, 0x01).
+          get_api = 0xAE00
+          create_vm = 0xAE01
+          try:
+              with os.fdopen(os.open("/dev/kvm", os.O_RDWR), "rb", buffering=0) as device:
+                  version = fcntl.ioctl(device, get_api, 0)
+                  if version != 12:
+                      raise RuntimeError(f"Unexpected KVM API version: {version}")
+                  vm = fcntl.ioctl(device, create_vm, 0)
+                  os.close(vm)
+          except OSError as exc:
+              raise SystemExit(f"KVM_UNAVAILABLE: {errno.errorcode.get(exc.errno, exc.errno)}")
+          print("KVM_EMPTY_VM_OK: no guest OS, vCPU, or guest memory was started")
+          PY
