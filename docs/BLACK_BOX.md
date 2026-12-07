@@ -302,3 +302,20 @@ Current GitHub verification at 2026-12-07 08:52 UTC:
 - Added `.agents/skills/README.md` with provenance and guardrails. Skills are untrusted guidance, not executable authority; commands and claims must be checked against ORION's requirements. No upstream scripts were run.
 - Source commits are pinned in `docs/REUSE_AUDIT.md`. No GPL Agent Memory source, paid Browser Use cloud feature, OpenRouter image-generation skill, or offensive SSRF exploit skill was added.
 - This remains documentation and agent-guidance work. No product runtime behavior changed.
+
+
+## Recovery and CI verification — 2026-12-07 09:12 UTC
+
+The user reported a stream interruption and asked to audit and resume. Re-checked live GitHub and Gmail state.
+
+- Branch `bootstrap/v1` head is `b378fc23ef4226c2a115556dd70e2a67cbb733c7`.
+- `main` remains `3c2f54ed1ed699ae381f00bee41d1e45a7c4222f`.
+- PR #1 remains open, Draft, unmerged, and GitHub reports mergeable=true / mergeable_state=clean.
+- Push CI run `47786956082` and PR CI run `47786966136` both completed successfully on `b378fc2`; job steps show FFmpeg install, project/dev install, tests, and Ruff all passed.
+- Gmail contains failed-run notifications for older commits `37e1b88` and `53dfb98` (runs around 00:19–00:21 UTC). These are historical intermediate failures, not failures for `b378fc2`.
+- Verified that the audit, black box, four copied defensive skills, skills README, and CC0 checklist exist on the current branch.
+- Corrected the skills README to state that one central Apache license file covers the copied skill files; it is not duplicated in each skill folder.
+- Targeted manual spot-check found generic sudo/package-install examples in skills. No scripts or commands were run; no complete automated supply-chain scan has been performed.
+- No production PWA, backend API, upload service, queue, storage, OCI worker, or public deployment exists yet. The local CLI still runs FFmpeg/FFprobe on the host.
+- Next work: add explicit root-level agent operating rules and a testable mobile-first product specification, then move to the real fail-closed OCI worker implementation. Do not enable URL downloads or paid/cloud services.
+

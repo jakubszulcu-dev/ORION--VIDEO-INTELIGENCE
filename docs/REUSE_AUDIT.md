@@ -149,3 +149,11 @@ Pinned source revisions:
 - `ai-boost/awesome-harness-engineering`: `d1d59d67a42800619cf8fdd0e6d7ec84298e9e5b` (CC0 1.0).
 
 No offensive/SSRF exploitation skill, executable script, dependency, model, or cloud integration was copied or run. The copied documents are advisory and do not replace ORION-specific security tests. The other four repositories remain evaluation-only as described above.
+
+
+## Post-vendoring safety spot-check — 2026-12-07
+
+- Read the frontmatter and representative workflow sections of all four vendored skills and the harness checklist.
+- The skills include generic setup commands (including sudo/package installation examples). No command was executed. Skills remain untrusted advisory content; any proposed command must be independently reviewed against the project's sandbox design.
+- No obvious instruction to exfiltrate secrets or disable ORION's security boundary was identified in the inspected sections. This was a targeted manual spot-check, not a complete automated malware or supply-chain scan.
+- Corrected provenance clarification: one upstream Apache-2.0 LICENSE text is stored centrally at `.agents/skills/THIRD_PARTY_APACHE-2.0_LICENSE`; it is not duplicated into each skill directory.
