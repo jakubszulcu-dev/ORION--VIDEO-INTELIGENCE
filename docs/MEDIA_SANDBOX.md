@@ -79,3 +79,14 @@ References:
 - Docker rootless known limitations: https://docs.docker.com/engine/security/rootless/troubleshoot/#known-limitations
 - Docker seccomp profiles: https://docs.docker.com/engine/security/seccomp/
 - Docker daemon attack surface: https://docs.docker.com/engine/security/
+
+
+## Worker image baseline investigation — 2026-12-07
+
+A Debian stable/Trixie-based worker is the current candidate, but no base image digest or final image has been selected.
+
+- Debian's package tracker lists FFmpeg `7:7.1.6-0+deb13u1` in Trixie's stable-security repository as of 2026-12-05: https://packages.debian.org/trixie/amd64/ffmpeg
+- Debian's security tracker reports CVE-2026-144456 fixed in FFmpeg 7.1.6 for Trixie, while the Bookworm package line is still listed as vulnerable: https://security-tracker.debian.org/tracker/source-package/ffmpeg
+- Therefore, do not build this worker on Debian Bookworm/FFmpeg 5.1.x. Use a maintained Trixie security package line and pin the exact package/dependency set against a dated Debian snapshot during the image build.
+- Registry search/index pages returned inconsistent or stale Debian image digests during this review. No digest is copied from those pages. Resolve the live OCI manifest in the build pipeline, verify its architecture and digest, and commit the exact result before accepting the base image.
+- This is a candidate direction, not an accepted immutable image. No image has been built or scanned yet.
