@@ -23,12 +23,12 @@ The runtime and immutable worker image are trusted computing base components. Th
 
 Every worker invocation must enforce all of the following (exact runtime flags may differ, effective behavior may not):
 
-- No network namespace connectivity: equivalent of `--network=none`; no DNS, TCP, UDP, host networking, or egress gateway for this local-only worker.
+- No external network connectivity: equivalent of `--network=none`, with no external interfaces/routes, DNS, TCP/UDP egress, host networking, or egress gateway. A private loopback interface may exist inside the isolated namespace; it must not expose host loopback services.
 - Read-only container root filesystem.
 - Non-root fixed numeric UID/GID; no supplementary host groups.
 - Drop all Linux capabilities; enable no-new-privileges.
-- Runtime default seccomp profile plus the strongest compatible mandatory-access-control profile available (for example AppArmor/SELinux); absence of a required profile must fail closed on supported production hosts.
-- Explicit CPU quota, memory limit, memory+swap ceiling, PID limit, and open-file limit.
+- Runtime default seccomp profile must be active; `seccomp=unconfined` is forbidden. Apply AppArmor/SELinux confinement when supported and enabled by the host. Record the effective profile/label; do not silently downgrade. A production profile for arbitrary hostile media must fail closed if its required LSM policy is unavailable.
+- Explicit CPU quota, memory limit, memory+swap ceiling, PID limit, and open-file limit. Verify that the runtime actually enforces these limits through the host cgroup configuration; reject configurations that merely accept flags without enforcing them.
 - Small bounded `/tmp` tmpfs with `noexec,nosuid,nodev`.
 - Mount only the exact resolved input file read-only at a fixed in-container path.
 - For frame extraction, mount only the newly created per-run output directory read-write at a fixed path. FFprobe receives no writable host mount.
@@ -68,3 +68,14 @@ Initial resource-profile values to validate against the supported media corpus b
 ## Explicit non-goals
 
 This local worker is not the future downloader sandbox. Do not add yt-dlp, URL fetches, proxy configuration, browser cookies, authentication, DRM/paywall handling, model calls, cloud upload, or transcription here. A separate downloader worker and enforced egress gateway must satisfy ADR-007/008 before network acquisition is enabled.
+
+
+## Runtime capability caveats
+
+Runtime selection must be based on verified host capabilities, not the presence of a `docker` or `podman` executable alone. Docker documents that rootless mode runs both daemon and containers in a user namespace, reducing daemon privilege; however, Docker's current rootless limitations state that cgroup resource controls require cgroup v2 with systemd and that AppArmor is unsupported in rootless mode. Therefore the preflight must verify cgroup enforcement and the available LSM policy separately. Do not assume rootless Docker can satisfy every host's security profile.
+
+References:
+- Docker rootless mode: https://docs.docker.com/engine/security/rootless/
+- Docker rootless known limitations: https://docs.docker.com/engine/security/rootless/troubleshoot/#known-limitations
+- Docker seccomp profiles: https://docs.docker.com/engine/security/seccomp/
+- Docker daemon attack surface: https://docs.docker.com/engine/security/
