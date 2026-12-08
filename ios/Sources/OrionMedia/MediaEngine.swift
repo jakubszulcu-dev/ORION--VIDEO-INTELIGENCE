@@ -47,6 +47,10 @@ public enum MediaEngine {
               (1...120).contains(limit) else { throw MediaError.invalidParameters }
         let metadata = try await inspect(url)
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        // Default tolerances may return the same distant keyframe for many
+        // requests. Decode near the requested time and still record actualTime.
+        generator.requestedTimeToleranceBefore = .zero
+        generator.requestedTimeToleranceAfter = .zero
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 1280, height: 1280)
         defer { generator.cancelAllCGImageGeneration() }

@@ -651,3 +651,11 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Added an AVFoundation integration test that creates a synthetic H.264 video, inspects it through MediaEngine, checks three frame timestamps, and confirms audio extraction rejects a video with no audio track.
 - This exercises real media creation/decoding in the macOS test environment, without user footage. It does not test speech recognition, real-world codecs, memory/thermal limits, an iPhone or full semantic video interpretation.
 - The new test and all recent persistence/speech/image changes require latest-head CI and device validation.
+
+
+## Actual frame-timestamp defect — 2026-12-08
+
+- The new synthetic-video integration test failed on exact head `ca04b252a8d27163d0a4c67426cbea8f5920bb2d`, run https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48034086397. Requests at 1 and 2 seconds both returned actual timestamp 0. The remaining macOS Swift tests passed.
+- Root cause in the reviewed code: AVAssetImageGenerator used default, unconstrained time tolerances, so it could choose an earlier keyframe. The fix requests zero time tolerance on either side while continuing to record actualTime. This may require more decoding and its performance must be measured on actual devices.
+- The integration test remains unchanged and is expected to validate the correction. Fresh exact-head CI is required; do not describe the fix as verified before that run.
+- Also corrected the report UI so it distinguishes a report saved to local storage from an unsaved in-memory result if persistence fails.

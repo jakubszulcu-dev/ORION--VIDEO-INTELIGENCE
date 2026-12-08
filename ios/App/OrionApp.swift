@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var result: LocalReport?
     @State private var failure: String?
     @State private var storageWarning: String?
+    @State private var reportPersisted = false
     @State private var task: Task<Void, Never>?
 
     var body: some View {
@@ -46,7 +47,7 @@ struct ContentView: View {
                 if let failure { Text(failure).foregroundStyle(.red) }
                 if let storageWarning { Text(storageWarning).foregroundStyle(.orange) }
                 if let result {
-                    Text("Ostatni raport jest przechowywany lokalnie na urządzeniu.")
+                    Text(reportPersisted ? "Ostatni raport zapisano lokalnie na urządzeniu." : "Bieżący raport jest tylko w pamięci aplikacji.")
                         .font(.footnote)
                     Text("Czas: \(result.duration, specifier: "%.1f") s")
                     ForEach(Array(result.frames.enumerated()), id: \.offset) { entry in
@@ -152,6 +153,7 @@ struct ContentView: View {
         guard result == nil, !running else { return }
         do {
             result = try ReportStore.load(at: ReportStore.defaultURL())
+            reportPersisted = result != nil
         } catch {
             storageWarning = "Nie udało się odczytać zapisanego raportu."
         }
@@ -161,9 +163,11 @@ struct ContentView: View {
         result = report
         do {
             try ReportStore.save(report, at: ReportStore.defaultURL())
+            reportPersisted = true
             storageWarning = nil
         } catch {
-            storageWarning = "Raport widoczny na ekranie nie został zapisany na urządzeniu."
+            reportPersisted = false
+            storageWarning = "Nowy raport nie został zapisany. Poprzedni zapis może nadal istnieć."
         }
     }
 
@@ -171,6 +175,7 @@ struct ContentView: View {
         do {
             try ReportStore.delete(at: ReportStore.defaultURL())
             result = nil
+            reportPersisted = false
             storageWarning = nil
         } catch {
             storageWarning = "Nie udało się usunąć zapisanego raportu."
