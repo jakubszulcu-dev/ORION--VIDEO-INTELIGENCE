@@ -5,6 +5,22 @@ public struct LocalReport: Codable, Sendable {
     public let width: Int
     public let height: Int
     public let frames: [FrameText]
+    public let transcript: [SpokenSegment]?
+    public let transcriptLanguage: String?
+    public let transcriptionWarning: String?
+
+    public init(duration: Double, width: Int, height: Int, frames: [FrameText],
+                transcript: [SpokenSegment]? = nil, transcriptLanguage: String? = nil,
+                transcriptionWarning: String? = nil) {
+        self.duration = duration
+        self.width = width
+        self.height = height
+        self.frames = frames
+        self.transcript = transcript
+        self.transcriptLanguage = transcriptLanguage
+        self.transcriptionWarning = transcriptionWarning
+    }
+
     // Spread a fixed frame budget across the complete video, including long inputs.
     static func samplingInterval(for duration: Double) -> Double {
         max(10, duration / 60)
@@ -20,21 +36,40 @@ public struct LocalReport: Codable, Sendable {
         return LocalReport(duration: info.duration, width: info.width,
                            height: info.height, frames: evidence)
     }
-}
 
-public extension LocalReport {
-    /// A user-initiated export of the local OCR evidence, not a full video analysis.
-    var shareText: String {
+    public func withTranscript(_ transcript: [SpokenSegment], language: String) -> LocalReport {
+        LocalReport(duration: duration, width: width, height: height, frames: frames,
+                    transcript: transcript, transcriptLanguage: language)
+    }
+
+    public func withTranscriptionWarning(_ warning: String) -> LocalReport {
+        LocalReport(duration: duration, width: width, height: height, frames: frames,
+                    transcriptionWarning: warning)
+    }
+
+    /// User-initiated export; recognized text is evidence, not full scene interpretation.
+    public var shareText: String {
         var lines = [
-            "ORION — tekst rozpoznany na klatkach",
-            "Zakres: OCR z wybranych klatek; brak transkrypcji i pełnej analizy filmu.",
+            "ORION — lokalne dane z filmu",
+            "Zakres: OCR z wybranych klatek; brak pełnej interpretacji obrazu.",
             String(format: "Długość: %.1f s", duration),
             "Rozdzielczość: \(width) × \(height)",
             ""
         ]
+        if let transcript {
+            lines.append("Transkrypcja lokalna (\(transcriptLanguage ?? "nieznany język")):")
+            if transcript.isEmpty { lines.append("Nie otrzymano tekstu transkrypcji.") }
+            for word in transcript {
+                lines.append(String(format: "[%.1f–%.1f s] ", word.start, word.end) + word.text)
+            }
+        } else {
+            lines.append("brak transkrypcji")
+            if let transcriptionWarning { lines.append("Powód: " + transcriptionWarning) }
+        }
+        lines.append("")
+        lines.append("Tekst rozpoznany na wybranych klatkach:")
         for frame in frames {
-            let time = String(format: "%.1f s", frame.timestamp)
-            lines.append("[\(time)]")
+            lines.append(String(format: "[%.1f s]", frame.timestamp))
             lines.append(frame.text.isEmpty ? "Nie wykryto tekstu" : frame.text)
             lines.append("")
         }

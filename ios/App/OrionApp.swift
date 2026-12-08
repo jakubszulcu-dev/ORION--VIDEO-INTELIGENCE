@@ -10,6 +10,8 @@ struct OrionApp: App {
 struct ContentView: View {
     @State private var importing = false
     @State private var running = false
+    @State private var transcribeSpeech = true
+    @State private var speechLanguage = "pl-PL"
     @State private var result: LocalReport?
     @State private var failure: String?
     @State private var task: Task<Void, Never>?
@@ -18,9 +20,24 @@ struct ContentView: View {
         NavigationStack {
             List {
                 Button("Wybierz film") { importing = true }.disabled(running)
-                Text("Prototyp lokalny: rozpoznaje tekst z wybranych klatek. Nie wykonuje jeszcze transkrypcji ani pełnej analizy filmu.")
+                Text("Lokalny prototyp: tekst z wybranych klatek i opcjonalna transkrypcja mowy. Nie wykonuje jeszcze pełnej interpretacji obrazu.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                Toggle("Rozpoznawaj mowę na urządzeniu", isOn: $transcribeSpeech)
+                    .disabled(running)
+                if transcribeSpeech {
+                    Picker("Język nagrania", selection: $speechLanguage) {
+                        Text("Polski").tag("pl-PL")
+                        Text("Angielski").tag("en-US")
+                        Text("Niemiecki").tag("de-DE")
+                        Text("Francuski").tag("fr-FR")
+                        Text("Włoski").tag("it-IT")
+                        Text("Hiszpański").tag("es-ES")
+                        Text("Portugalski").tag("pt-PT")
+                    }.disabled(running)
+                    Text("Jeśli ten język nie jest dostępny lokalnie, audio nie zostanie wysłane do sieci.")
+                        .font(.footnote)
+                }
                 if running {
                     ProgressView("Przetwarzanie lokalne")
                     Button("Anuluj") { task?.cancel() }
@@ -34,6 +51,20 @@ struct ContentView: View {
                             Text(entry.element.text.isEmpty ? "Nie wykryto tekstu" : entry.element.text)
                         }
                     }
+                    if let warning = result.transcriptionWarning {
+                        Text(warning).foregroundStyle(.orange)
+                    }
+                    if let transcript = result.transcript {
+                        Section("Transkrypcja") {
+                            if transcript.isEmpty { Text("Nie otrzymano tekstu transkrypcji.") }
+                            ForEach(Array(transcript.prefix(300).enumerated()), id: \.offset) { entry in
+                                Text("\(entry.element.start, specifier: "%.1f") s — \(entry.element.text)")
+                            }
+                            if transcript.count > 300 {
+                                Text("Pozostałe słowa znajdują się w udostępnionym raporcie.")
+                            }
+                        }
+                    }
                     ShareLink("Udostępnij raport tekstowy", item: result.shareText)
                     Button("Usuń wynik", role: .destructive) { self.result = nil }
                 }
@@ -45,6 +76,8 @@ struct ContentView: View {
                     running = true
                     failure = nil
                     result = nil
+                    let shouldTranscribe = transcribeSpeech
+                    let language = speechLanguage
                     task = Task {
                         let access = url.startAccessingSecurityScopedResource()
                         defer {
@@ -71,7 +104,24 @@ struct ContentView: View {
                                 copyTask.cancel()
                             }
                             try Task.checkCancellation()
-                            result = try await LocalReport.analyze(staged)
+                            let visual = try await LocalReport.analyze(staged)
+                            if shouldTranscribe {
+                                do {
+                                    let words = try await OfflineSpeech.transcribe(
+                                        staged, language: language, temporaryDirectory: directory
+                                    )
+                                    try Task.checkCancellation()
+                                    result = visual.withTranscript(words, language: language)
+                                } catch is CancellationError {
+                                    throw CancellationError()
+                                } catch let error as OfflineSpeechError {
+                                    result = visual.withTranscriptionWarning(error.localizedDescription)
+                                } catch {
+                                    result = visual.withTranscriptionWarning("Nie udało się rozpoznać mowy lokalnie.")
+                                }
+                            } else {
+                                result = visual
+                            }
                         } catch is CancellationError {
                             failure = "Przetwarzanie anulowane."
                         } catch {

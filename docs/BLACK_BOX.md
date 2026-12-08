@@ -623,3 +623,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Added an initial on-device-only Speech framework transcriber. The code checks on-device support, sets requiresOnDeviceRecognition, requests the system permission, segments the audio track, bounds each recognition task, maintains timestamps against the video and attempts to remove each temporary clip. Missing permission or unavailable on-device language fails with an explicit error. No remote model/provider is configured.
 - Speech transcription is not yet wired into the UI at this checkpoint. The code, actual language support, cancellation, audio privacy and output quality require fresh Apple CI and real-device validation. Synthetic planning tests do not establish transcription accuracy.
 - Latest earlier verified source tree: PR CI run 48030947772, synthetic merge commit 99138e7e125a6a996aa1b8114ae1464770d141d4, tree ce593faa36e5bd23160e4895caaf69c7c90beb7c, matching head 7c1a6614fecc695ec0d4ace6d26224f12abc3fdb. Seven Swift tests, unsigned simulator build and simulator startup passed. No device or end-to-end file-picker test.
+
+
+## Offline speech UI integration — 2026-12-08
+
+- Wired optional on-device transcription into the native prototype: language selection, system permission, sequential audio chunks and timestamped words in the UI and share report. Unsupported on-device language or a failure produces a warning and retains the OCR result; cancellation remains explicit. External audio/model transfer is not enabled.
+- Product remains incomplete: model-based visual interpretation, reliable resumption/persistent reports, broad real-media tests, privacy cleanup under abrupt termination, and real-device acceptance are outstanding.
+- The previous Apple CI run for speech core reached a successful macOS Swift test step; final runtime and this integration's exact-head build/tests require verification. A green synthetic/unit suite does not establish speech model availability or language accuracy.
