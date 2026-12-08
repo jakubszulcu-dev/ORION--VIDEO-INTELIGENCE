@@ -123,6 +123,38 @@ private final class SpeechRecognitionOperation: @unchecked Sendable {
 }
 
 public enum OfflineSpeech {
+    /// Export a bounded audio interval without overwriting an existing file.
+    /// Delete any partial output after failure or cancellation.
+    static func exportChunk(from asset: AVAsset, chunk: SpeechChunk, to output: URL) async throws {
+        try Task.checkCancellation()
+        guard output.isFileURL, output.pathExtension == "m4a",
+              !FileManager.default.fileExists(atPath: output.path) else {
+            throw OfflineSpeechError.exportFailed
+        }
+        var completed = false
+        defer { if !completed { try? FileManager.default.removeItem(at: output) } }
+        guard let exporter = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
+            throw OfflineSpeechError.exportFailed
+        }
+        exporter.outputURL = output
+        exporter.outputFileType = .m4a
+        exporter.fileLengthLimit = 100 * 1024 * 1024
+        exporter.timeRange = CMTimeRange(start: CMTime(seconds: chunk.start, preferredTimescale: 600),
+            duration: CMTime(seconds: chunk.duration, preferredTimescale: 600))
+        await withTaskCancellationHandler {
+            await exporter.export()
+        } onCancel: {
+            exporter.cancelExport()
+        }
+        try Task.checkCancellation()
+        guard exporter.status == .completed else { throw OfflineSpeechError.exportFailed }
+        let exportedDuration = try await AVURLAsset(url: output).load(.duration).seconds
+        guard exportedDuration.isFinite, exportedDuration >= max(0, chunk.duration - 0.5) else {
+            throw OfflineSpeechError.exportFailed
+        }
+        completed = true
+    }
+
     /// Recognizes only on-device. Returns word timestamps relative to the original video.
     /// Temporary files must be inside the caller's private, per-run directory.
     public static func transcribe(_ url: URL, language: String, temporaryDirectory: URL) async throws -> [SpokenSegment] {
@@ -155,25 +187,7 @@ public enum OfflineSpeech {
             }
             let audioFile = temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("m4a")
             defer { try? FileManager.default.removeItem(at: audioFile) }
-            guard let exporter = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
-                throw OfflineSpeechError.exportFailed
-            }
-            exporter.outputURL = audioFile
-            exporter.outputFileType = .m4a
-            exporter.fileLengthLimit = 100 * 1024 * 1024
-            exporter.timeRange = CMTimeRange(start: CMTime(seconds: chunk.start, preferredTimescale: 600),
-                duration: CMTime(seconds: chunk.duration, preferredTimescale: 600))
-            await withTaskCancellationHandler {
-                await exporter.export()
-            } onCancel: {
-                exporter.cancelExport()
-            }
-            try Task.checkCancellation()
-            guard exporter.status == .completed else { throw OfflineSpeechError.exportFailed }
-            let exportedDuration = try await AVURLAsset(url: audioFile).load(.duration).seconds
-            guard exportedDuration.isFinite, exportedDuration >= max(0, chunk.duration - 0.5) else {
-                throw OfflineSpeechError.exportFailed
-            }
+            try await exportChunk(from: asset, chunk: chunk, to: audioFile)
             let request = SFSpeechURLRecognitionRequest(url: audioFile)
             request.requiresOnDeviceRecognition = true
             request.shouldReportPartialResults = false

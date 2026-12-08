@@ -674,3 +674,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Added one-time cleanup of orphaned app-created temporary directories and iOS file-protection settings on follow-up head `934bb6b85b083c519b7f2052fd4bf08a7f2e391b`. Its Swift tests reached success; complete exact-head CI must be checked separately.
 - Updated outdated README, iOS status, agent mission and historical PWA spec to reflect the owner's local-first native iOS direction and the later Android request. The legacy Python CLI and isolated-backend restrictions remain in force; no new paid service or cloud transfer is enabled.
 - Added bounded transcript phrase grouping to improve readability while retaining word-level timestamps in the persisted data. Tests cover a pause and word preservation. Exact-head tests and real-device speech quality remain pending.
+
+
+## Synthetic audio export coverage — 2026-12-08
+
+- Refactored the on-device speech audio-chunk exporter into a testable unit without changing the network policy. It refuses to overwrite an existing destination and attempts to remove partial output after errors or cancellation.
+- Added an AVFoundation test that creates a synthetic two-second silent CAF, exports a one-second M4A interval, checks its duration, and verifies that an existing destination is not overwritten. It tests audio export, not actual speech recognition or accuracy.
+- Latest prior iOS CI for `03bb550fd9117c282efd4603e043e6a80085be7b` had passed the Swift test step and simulator build, but simulator launch was still pending when this note was written. Validate the follow-up on its own head.
