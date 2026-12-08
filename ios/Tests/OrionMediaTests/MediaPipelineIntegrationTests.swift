@@ -61,10 +61,15 @@ final class MediaPipelineIntegrationTests: XCTestCase {
         XCTAssertEqual(metadata.height, 128)
         XCTAssertGreaterThan(metadata.duration, 2)
         var timestamps: [Double] = []
-        try await MediaEngine.frames(video, interval: 1, limit: 3) { frame in
+        let progress = ProgressRecorder()
+        try await MediaEngine.frames(video, interval: 1, limit: 3, onProgress: { done, total in
+            await progress.record(done, total)
+        }) { frame in
             timestamps.append(frame.timestamp)
         }
         XCTAssertEqual(timestamps.count, 3)
+        let progressValues = await progress.snapshot()
+        XCTAssertEqual(progressValues, ["1/3", "2/3", "3/3"])
         for (index, time) in timestamps.enumerated() {
             XCTAssertEqual(time, Double(index), accuracy: 0.2)
         }
@@ -74,6 +79,12 @@ final class MediaPipelineIntegrationTests: XCTestCase {
         } catch MediaError.invalidInput {
             XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("audio.m4a").path))
         }
+    }
+
+    private actor ProgressRecorder {
+        private var values: [String] = []
+        func record(_ done: Int, _ total: Int) { values.append("\(done)/\(total)") }
+        func snapshot() -> [String] { values }
     }
 
     private enum FixtureError: Error { case writerUnavailable, bufferUnavailable }

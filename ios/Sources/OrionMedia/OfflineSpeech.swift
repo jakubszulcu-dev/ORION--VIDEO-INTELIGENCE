@@ -157,7 +157,8 @@ public enum OfflineSpeech {
 
     /// Recognizes only on-device. Returns word timestamps relative to the original video.
     /// Temporary files must be inside the caller's private, per-run directory.
-    public static func transcribe(_ url: URL, language: String, temporaryDirectory: URL) async throws -> [SpokenSegment] {
+    public static func transcribe(_ url: URL, language: String, temporaryDirectory: URL,
+                                  onProgress: (@Sendable (Int, Int) async -> Void)? = nil) async throws -> [SpokenSegment] {
         _ = try await MediaEngine.inspect(url)
         guard temporaryDirectory.isFileURL,
               let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language)),
@@ -180,7 +181,7 @@ public enum OfflineSpeech {
         guard permission == .authorized else { throw OfflineSpeechError.permissionDenied }
 
         var words: [SpokenSegment] = []
-        for chunk in chunks {
+        for (index, chunk) in chunks.enumerated() {
             try Task.checkCancellation()
             guard recognizer.supportsOnDeviceRecognition, recognizer.isAvailable else {
                 throw OfflineSpeechError.unavailable
@@ -205,6 +206,7 @@ public enum OfflineSpeech {
             guard words.count + recognized.count <= 100_000 else { throw OfflineSpeechError.tooManySegments }
             words.append(contentsOf: recognized)
             try? FileManager.default.removeItem(at: audioFile)
+            await onProgress?(index + 1, chunks.count)
         }
         return words
     }

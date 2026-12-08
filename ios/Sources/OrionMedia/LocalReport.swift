@@ -26,10 +26,11 @@ public struct LocalReport: Codable, Sendable {
         max(10, duration / 60)
     }
 
-    public static func analyze(_ url: URL) async throws -> LocalReport {
+    public static func analyze(_ url: URL,
+                               onProgress: (@Sendable (Int, Int) async -> Void)? = nil) async throws -> LocalReport {
         let info = try await MediaEngine.inspect(url)
         var evidence: [FrameText] = []
-        try await MediaEngine.frames(url, interval: samplingInterval(for: info.duration), limit: 60) { frame in
+        try await MediaEngine.frames(url, interval: samplingInterval(for: info.duration), limit: 60, onProgress: onProgress) { frame in
             try Task.checkCancellation()
             evidence.append(try LocalAnalysis.recognize(frame))
         }

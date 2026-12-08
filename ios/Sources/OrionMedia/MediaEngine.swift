@@ -41,6 +41,7 @@ public enum MediaEngine {
 
     public static func frames(
         _ url: URL, interval: Double = 10, limit: Int = 120,
+        onProgress: (@Sendable (Int, Int) async -> Void)? = nil,
         consume: (MediaFrame) async throws -> Void
     ) async throws {
         guard interval.isFinite, interval >= 0.1, interval <= 21600,
@@ -61,6 +62,7 @@ public enum MediaEngine {
             let result = try await generator.image(at: requested)
             try Task.checkCancellation()
             try await consume(MediaFrame(timestamp: result.actualTime.seconds, image: result.image))
+            await onProgress?(index + 1, count)
         }
     }
 }

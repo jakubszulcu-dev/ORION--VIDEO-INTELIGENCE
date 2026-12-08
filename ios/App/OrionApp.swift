@@ -22,6 +22,8 @@ private enum StartupCleanup {
 struct ContentView: View {
     @State private var importing = false
     @State private var running = false
+    @State private var progressLabel = ""
+    @State private var progressFraction: Double?
     @State private var transcribeSpeech = true
     @State private var speechLanguage = "pl-PL"
     @State private var result: LocalReport?
@@ -53,7 +55,11 @@ struct ContentView: View {
                         .font(.footnote)
                 }
                 if running {
-                    ProgressView("Przetwarzanie lokalne")
+                    if let progressFraction {
+                        ProgressView(progressLabel, value: progressFraction)
+                    } else {
+                        ProgressView(progressLabel)
+                    }
                     Button("Anuluj") { task?.cancel() }
                 }
                 if let failure { Text(failure).foregroundStyle(.red) }
@@ -111,6 +117,8 @@ struct ContentView: View {
                 case .failure(let error): failure = error.localizedDescription
                 case .success(let url):
                     running = true
+                    progressLabel = "Kopiowanie filmu"
+                    progressFraction = nil
                     failure = nil
                     let shouldTranscribe = transcribeSpeech
                     let language = speechLanguage
@@ -146,12 +154,26 @@ struct ContentView: View {
                                 copyTask.cancel()
                             }
                             try Task.checkCancellation()
-                            let visual = try await LocalReport.analyze(staged)
+                            progressLabel = "Analiza obrazu"
+                            progressFraction = 0
+                            let visual = try await LocalReport.analyze(staged) { completed, total in
+                                await MainActor.run {
+                                    progressLabel = "Analiza klatek: \(completed) / \(total)"
+                                    progressFraction = Double(completed) / Double(max(total, 1))
+                                }
+                            }
                             if shouldTranscribe {
                                 do {
+                                    progressLabel = "Przygotowanie transkrypcji"
+                                    progressFraction = nil
                                     let words = try await OfflineSpeech.transcribe(
                                         staged, language: language, temporaryDirectory: directory
-                                    )
+                                    ) { completed, total in
+                                        await MainActor.run {
+                                            progressLabel = "Audio: \(completed) / \(total)"
+                                            progressFraction = Double(completed) / Double(max(total, 1))
+                                        }
+                                    }
                                     try Task.checkCancellation()
                                     saveReport(visual.withTranscript(words, language: language))
                                 } catch is CancellationError {

@@ -681,3 +681,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Refactored the on-device speech audio-chunk exporter into a testable unit without changing the network policy. It refuses to overwrite an existing destination and attempts to remove partial output after errors or cancellation.
 - Added an AVFoundation test that creates a synthetic two-second silent CAF, exports a one-second M4A interval, checks its duration, and verifies that an existing destination is not overwritten. It tests audio export, not actual speech recognition or accuracy.
 - Latest prior iOS CI for `03bb550fd9117c282efd4603e043e6a80085be7b` had passed the Swift test step and simulator build, but simulator launch was still pending when this note was written. Validate the follow-up on its own head.
+
+
+## Actual processing progress — 2026-12-08
+
+- Added progress reporting after each successfully processed video frame and each successfully completed audio-recognition chunk. The UI distinguishes initial copying, image analysis, speech preparation and audio chunks. It does not claim progress through a clip that has not completed.
+- Extended the synthetic-video integration test to verify that frame progress is reported in order and only after each frame is consumed. Latest-head compilation, tests and device behavior remain to be checked.
+- Previous source tree for `03bb550fd9117c282efd4603e043e6a80085be7b` passed PR CI: 17 Swift tests, unsigned simulator build and simulator startup, run 48036630567 (synthetic merge tree identical to the branch tree). It did not establish speech accuracy.
