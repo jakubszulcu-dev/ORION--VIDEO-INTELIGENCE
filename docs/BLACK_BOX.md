@@ -581,3 +581,12 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Third-party skill audit remains targeted static/manual review, not a complete malware/supply-chain scan. Dangerous upstream examples using host namespaces/runtime sockets and optional package/model installation are explicitly prohibited for ORION worker use.
 - No paid infrastructure/API, production deployment, package install, remote script, credential transfer, or user-media upload was performed.
 - Next engineering gate remains the fail-closed OCI media worker: resolve and pin a verified immutable base image digest, pin Trixie package snapshot/FFmpeg version, build and scan a minimal image, produce SBOM, implement runtime adapter, and prove no-network/filesystem/resource isolation in real integration tests. Only after that should the mobile API/backend be implemented against the contract. Do not merge PR #1 without separate authorization.
+
+
+## Native iOS build checkpoint — 2026-12-08
+
+- Created isolated branch `build/ios-testflight-readiness` from `bootstrap/v1` at `a2f6a72636c63eb71bad01be09e4f8a5cdd28e2d`.
+- Added macOS GitHub Actions workflow to run Swift package tests and build an unsigned iOS Simulator app. Exact workflow commit `23ef55f243341eb52d624b603c3843de8e5ef9f0`: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48029162253 completed successfully, including Swift tests and unsigned simulator build. This is not a signed build, TestFlight upload, simulator interaction, or device test.
+- Owner states they do not have Apple Developer Program membership, so TestFlight distribution is blocked until account membership and signing/access are configured. Do not request or store Apple passwords or private signing material in repository.
+- Follow-up change stages imported local video into a per-run private directory before analysis and removes it at the end; copying runs outside UI and forwards cancellation. Adds targeted staging tests and explicitly labels the current output OCR-only. Its own exact commit requires fresh CI and device testing; not verified by the earlier run.
+- Full video understanding, transcription, report export, persistent progress, real-device tests, signing and delivery remain outstanding.

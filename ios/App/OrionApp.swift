@@ -13,12 +13,16 @@ struct ContentView: View {
     @State private var result: LocalReport?
     @State private var failure: String?
     @State private var task: Task<Void, Never>?
+
     var body: some View {
         NavigationStack {
             List {
                 Button("Wybierz film") { importing = true }.disabled(running)
+                Text("Prototyp lokalny: rozpoznaje tekst z wybranych klatek. Nie wykonuje jeszcze transkrypcji ani pełnej analizy filmu.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 if running {
-                    ProgressView("Analiza lokalna")
+                    ProgressView("Przetwarzanie lokalne")
                     Button("Anuluj") { task?.cancel() }
                 }
                 if let failure { Text(failure).foregroundStyle(.red) }
@@ -27,7 +31,7 @@ struct ContentView: View {
                     ForEach(Array(result.frames.enumerated()), id: \.offset) { entry in
                         VStack(alignment: .leading) {
                             Text("\(entry.element.timestamp, specifier: "%.1f") s").bold()
-                            Text(entry.element.text)
+                            Text(entry.element.text.isEmpty ? "Nie wykryto tekstu" : entry.element.text)
                         }
                     }
                     Button("Usuń wynik", role: .destructive) { self.result = nil }
@@ -47,8 +51,31 @@ struct ContentView: View {
                             running = false
                         }
                         do {
-                            result = try await LocalReport.analyze(url)
-                        } catch { failure = "Analiza nieukończona: \(error.localizedDescription)" }
+                            let directory = FileManager.default.temporaryDirectory
+                                .appendingPathComponent("orion-" + UUID().uuidString, isDirectory: true)
+                            try FileManager.default.createDirectory(
+                                at: directory,
+                                withIntermediateDirectories: false,
+                                attributes: [.posixPermissions: 0o700]
+                            )
+                            defer { try? FileManager.default.removeItem(at: directory) }
+
+                            // File copying is synchronous, so do it away from the UI.
+                            let copyTask = Task.detached(priority: .userInitiated) {
+                                try PrivateInput.stage(url, into: directory)
+                            }
+                            let staged = try await withTaskCancellationHandler {
+                                try await copyTask.value
+                            } onCancel: {
+                                copyTask.cancel()
+                            }
+                            try Task.checkCancellation()
+                            result = try await LocalReport.analyze(staged)
+                        } catch is CancellationError {
+                            failure = "Przetwarzanie anulowane."
+                        } catch {
+                            failure = "Przetwarzanie nieukończone: \(error.localizedDescription)"
+                        }
                     }
                 }
             }
