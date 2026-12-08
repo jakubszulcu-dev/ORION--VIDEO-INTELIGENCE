@@ -637,3 +637,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Added Vision image-classification suggestions with scores alongside OCR for each sampled frame. Classification failures are explicitly marked while OCR is retained. The UI and exported report label classifications as uncertain; score is a model output, not proof, and sparse sampling can miss events.
 - This remains a local deterministic evidence layer, not a multimodal language model or a complete semantic explanation of a video. No media or image is uploaded to an external provider.
 - Requires fresh exact-head Swift/app CI, actual representative images and real-device testing. No quality, supported-language or accuracy claim is made.
+
+
+## Local report persistence checkpoint — 2026-12-08
+
+- Added bounded, atomic JSON storage of the most recent derived report in the app container, with local deletion and error feedback. On iOS, the report uses complete file protection and the report directory is excluded from backup; no original video is intentionally persisted. A failed save is displayed and must not be presented as durable storage.
+- The previous report remains visible during a new run and is replaced only after a new result is produced; sharing and deletion are disabled while a run is active. Tests cover a report round trip, deletion, corrupt data and the size bound.
+- Device backup/exclusion, file-protection behavior, user interaction and cleanup after force termination remain unverified. Only the most recent report is retained; long-running job resumption and a full history are not implemented.

@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var speechLanguage = "pl-PL"
     @State private var result: LocalReport?
     @State private var failure: String?
+    @State private var storageWarning: String?
     @State private var task: Task<Void, Never>?
 
     var body: some View {
@@ -43,7 +44,10 @@ struct ContentView: View {
                     Button("Anuluj") { task?.cancel() }
                 }
                 if let failure { Text(failure).foregroundStyle(.red) }
+                if let storageWarning { Text(storageWarning).foregroundStyle(.orange) }
                 if let result {
+                    Text("Ostatni raport jest przechowywany lokalnie na urządzeniu.")
+                        .font(.footnote)
                     Text("Czas: \(result.duration, specifier: "%.1f") s")
                     ForEach(Array(result.frames.enumerated()), id: \.offset) { entry in
                         VStack(alignment: .leading) {
@@ -76,17 +80,17 @@ struct ContentView: View {
                             }
                         }
                     }
-                    ShareLink("Udostępnij raport tekstowy", item: result.shareText)
-                    Button("Usuń wynik", role: .destructive) { self.result = nil }
+                    ShareLink("Udostępnij raport tekstowy", item: result.shareText).disabled(running)
+                    Button("Usuń zapisany raport", role: .destructive) { removeReport() }.disabled(running)
                 }
             }.navigationTitle("ORION")
+            .onAppear { restoreReport() }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.movie]) { selection in
                 switch selection {
                 case .failure(let error): failure = error.localizedDescription
                 case .success(let url):
                     running = true
                     failure = nil
-                    result = nil
                     let shouldTranscribe = transcribeSpeech
                     let language = speechLanguage
                     task = Task {
@@ -122,16 +126,16 @@ struct ContentView: View {
                                         staged, language: language, temporaryDirectory: directory
                                     )
                                     try Task.checkCancellation()
-                                    result = visual.withTranscript(words, language: language)
+                                    saveReport(visual.withTranscript(words, language: language))
                                 } catch is CancellationError {
                                     throw CancellationError()
                                 } catch let error as OfflineSpeechError {
-                                    result = visual.withTranscriptionWarning(error.localizedDescription)
+                                    saveReport(visual.withTranscriptionWarning(error.localizedDescription))
                                 } catch {
-                                    result = visual.withTranscriptionWarning("Nie udało się rozpoznać mowy lokalnie.")
+                                    saveReport(visual.withTranscriptionWarning("Nie udało się rozpoznać mowy lokalnie."))
                                 }
                             } else {
-                                result = visual
+                                saveReport(visual)
                             }
                         } catch is CancellationError {
                             failure = "Przetwarzanie anulowane."
@@ -141,6 +145,35 @@ struct ContentView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func restoreReport() {
+        guard result == nil, !running else { return }
+        do {
+            result = try ReportStore.load(at: ReportStore.defaultURL())
+        } catch {
+            storageWarning = "Nie udało się odczytać zapisanego raportu."
+        }
+    }
+
+    private func saveReport(_ report: LocalReport) {
+        result = report
+        do {
+            try ReportStore.save(report, at: ReportStore.defaultURL())
+            storageWarning = nil
+        } catch {
+            storageWarning = "Raport widoczny na ekranie nie został zapisany na urządzeniu."
+        }
+    }
+
+    private func removeReport() {
+        do {
+            try ReportStore.delete(at: ReportStore.defaultURL())
+            result = nil
+            storageWarning = nil
+        } catch {
+            storageWarning = "Nie udało się usunąć zapisanego raportu."
         }
     }
 }
