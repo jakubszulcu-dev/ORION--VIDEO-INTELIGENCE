@@ -694,3 +694,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 
 - Added a native XCUITest target to check that the main screen opens and that the user can toggle offline speech recognition. The simulator workflow now invokes the test after installing and launching the app; the Swift test step has a bounded timeout.
 - This does not test real media selection, speech recognition, image quality or iPhone hardware. Test and build success must be established on the exact new head; the test may reveal environment or UI defects.
+
+
+## Isolated local VLM feasibility probe — 2026-12-08
+
+- On separate branch `research/ios-local-vlm-probe`, added an Ubuntu GitHub Actions probe that compiles pinned llama.cpp, downloads fixed and SHA-256-checked SmolVLM2 256M quantized model/projector files, generates a synthetic two-color image, and requests short English and Polish descriptions on CPU. No user video or external inference service is used.
+- The model card declares Apache-2.0 and lists English; Polish quality, correctness, prompt-injection robustness, iPhone memory/battery and actual integration are NOT VERIFIED. The CLI is explicitly experimental. See `docs/LOCAL_VLM_PROBE.md`.
+- The workflow's outcome must be inspected at its exact triggering SHA before reporting even technical inference success. No app dependency, model download, or paid service is enabled by this research branch.
