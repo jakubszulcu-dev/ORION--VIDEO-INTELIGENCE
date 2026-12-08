@@ -16,3 +16,23 @@ public struct LocalReport: Codable, Sendable {
                            height: info.height, frames: evidence)
     }
 }
+
+public extension LocalReport {
+    /// A user-initiated export of the local OCR evidence, not a full video analysis.
+    var shareText: String {
+        var lines = [
+            "ORION — tekst rozpoznany na klatkach",
+            "Zakres: OCR z wybranych klatek; brak transkrypcji i pełnej analizy filmu.",
+            String(format: "Długość: %.1f s", duration),
+            "Rozdzielczość: \(width) × \(height)",
+            ""
+        ]
+        for frame in frames {
+            let time = String(format: "%.1f s", frame.timestamp)
+            lines.append("[\(time)]")
+            lines.append(frame.text.isEmpty ? "Nie wykryto tekstu" : frame.text)
+            lines.append("")
+        }
+        return lines.joined(separator: "\n")
+    }
+}

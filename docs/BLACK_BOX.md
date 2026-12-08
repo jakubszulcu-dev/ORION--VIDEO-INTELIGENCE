@@ -590,3 +590,9 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Owner states they do not have Apple Developer Program membership, so TestFlight distribution is blocked until account membership and signing/access are configured. Do not request or store Apple passwords or private signing material in repository.
 - Follow-up change stages imported local video into a per-run private directory before analysis and removes it at the end; copying runs outside UI and forwards cancellation. Adds targeted staging tests and explicitly labels the current output OCR-only. Its own exact commit requires fresh CI and device testing; not verified by the earlier run.
 - Full video understanding, transcription, report export, persistent progress, real-device tests, signing and delivery remain outstanding.
+
+
+## Native private staging verification — 2026-12-08
+
+- Exact head `f8a6fd3aa7157b33d03b0600c3b46052d8352d66`: macOS iOS workflow https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48029489370 completed successfully. Xcode 16.4; five Swift package tests passed on macOS and the unsigned simulator app built. Linux Python CI https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48029489254 passed. The file-picker flow and deletion were not exercised on a simulator or physical device; process termination may leave temporary files.
+- Follow-up adds an explicitly user-invoked share sheet for a timestamped OCR-only text report and a formatter regression test. It does not transcribe, interpret scenes or automatically transmit media. Validate this follow-up on its own exact head before claiming it passes.

@@ -34,6 +34,7 @@ struct ContentView: View {
                             Text(entry.element.text.isEmpty ? "Nie wykryto tekstu" : entry.element.text)
                         }
                     }
+                    ShareLink("Udostępnij raport tekstowy", item: result.shareText)
                     Button("Usuń wynik", role: .destructive) { self.result = nil }
                 }
             }.navigationTitle("ORION")
