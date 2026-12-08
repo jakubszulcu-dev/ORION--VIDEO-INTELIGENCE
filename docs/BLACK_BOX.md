@@ -659,3 +659,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Root cause in the reviewed code: AVAssetImageGenerator used default, unconstrained time tolerances, so it could choose an earlier keyframe. The fix requests zero time tolerance on either side while continuing to record actualTime. This may require more decoding and its performance must be measured on actual devices.
 - The integration test remains unchanged and is expected to validate the correction. Fresh exact-head CI is required; do not describe the fix as verified before that run.
 - Also corrected the report UI so it distinguishes a report saved to local storage from an unsaved in-memory result if persistence fails.
+
+
+## Frame repair verified and startup cleanup — 2026-12-08
+
+- Exact head `e150c753c4e5a68a74234de5234bc3be78ad9ca3`: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48034438429 succeeded; 14 Swift tests passed, including generated H.264 media with timestamp assertions; unsigned iOS Simulator build and simulator launch passed. Python CI push also passed. This does not verify speech accuracy or iPhone execution.
+- After stream interruption, resumed from that head. Added one-time startup cleanup for directories under the app temporary directory named `orion-` plus a valid UUID. It skips unrelated paths and symbolic links. Cleanup errors are shown, and temporary working directories request complete iOS file protection. The UI also reports cleanup errors at the end of a run.
+- Added a regression test with abandoned and unrelated directories and a symlink. Exact-head tests and real-device file-protection / interruption behavior are pending. It is not a guarantee of deletion from storage hardware or backups.

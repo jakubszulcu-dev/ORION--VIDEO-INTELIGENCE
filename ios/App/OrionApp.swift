@@ -7,6 +7,18 @@ struct OrionApp: App {
     var body: some Scene { WindowGroup { ContentView() } }
 }
 
+@MainActor
+private enum StartupCleanup {
+    private static var attempted = false
+
+    static func run() throws {
+        guard !attempted else { return }
+        // Run only once before a view starts a job, including on multi-window devices.
+        attempted = true
+        try PrivateInput.removeAbandonedDirectories(in: FileManager.default.temporaryDirectory)
+    }
+}
+
 struct ContentView: View {
     @State private var importing = false
     @State private var running = false
@@ -85,7 +97,14 @@ struct ContentView: View {
                     Button("Usuń zapisany raport", role: .destructive) { removeReport() }.disabled(running)
                 }
             }.navigationTitle("ORION")
-            .onAppear { restoreReport() }
+            .onAppear {
+                do {
+                    try StartupCleanup.run()
+                } catch {
+                    storageWarning = "Nie udało się usunąć pozostałości poprzedniego przetwarzania."
+                }
+                restoreReport()
+            }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.movie]) { selection in
                 switch selection {
                 case .failure(let error): failure = error.localizedDescription
@@ -106,9 +125,15 @@ struct ContentView: View {
                             try FileManager.default.createDirectory(
                                 at: directory,
                                 withIntermediateDirectories: false,
-                                attributes: [.posixPermissions: 0o700]
+                                attributes: [.posixPermissions: 0o700, .protectionKey: FileProtectionType.complete]
                             )
-                            defer { try? FileManager.default.removeItem(at: directory) }
+                            defer {
+                                do {
+                                    try FileManager.default.removeItem(at: directory)
+                                } catch {
+                                    storageWarning = "Nie udało się usunąć tymczasowej kopii filmu. Spróbuj ponownie uruchomić aplikację."
+                                }
+                            }
 
                             // File copying is synchronous, so do it away from the UI.
                             let copyTask = Task.detached(priority: .userInitiated) {
