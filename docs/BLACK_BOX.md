@@ -603,3 +603,9 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Source review found that 60 samples at a fixed 10-second interval cover only the first ten minutes even when a longer file is accepted. That could silently omit most of a long video.
 - The follow-up spreads the same 60-frame upper bound across the full duration for videos longer than ten minutes, and adds a regression test for short, 20-minute and six-hour durations. It remains sparse OCR sampling, not comprehensive video understanding; transient events between sampled frames can be missed.
 - Requires fresh exact-head macOS CI and real video/device validation. The preceding OCR share change likewise awaits exact-head verification.
+
+
+## Simulator launch gate — 2026-12-08
+
+- The iOS workflow now attempts to boot an available iPhone simulator, install the unsigned simulator app and launch it. This is a startup smoke, not an interactive test of media selection, report sharing or cancellation.
+- Fresh exact-head CI is required to establish whether this runs successfully on the selected GitHub-hosted macOS environment. No claim is made for TestFlight or a physical iPhone.
