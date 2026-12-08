@@ -3,9 +3,23 @@ import AVFoundation
 import Vision
 import CoreGraphics
 
+public struct SceneLabel: Codable, Sendable {
+    public let label: String
+    public let score: Float
+}
+
 public struct FrameText: Codable, Sendable {
     public let timestamp: Double
     public let text: String
+    public let sceneLabels: [SceneLabel]
+    public let sceneError: String?
+
+    public init(timestamp: Double, text: String, sceneLabels: [SceneLabel] = [], sceneError: String? = nil) {
+        self.timestamp = timestamp
+        self.text = text
+        self.sceneLabels = sceneLabels
+        self.sceneError = sceneError
+    }
 }
 public enum LocalAnalysis {
     public static func recognize(_ frame: MediaFrame) throws -> FrameText {
@@ -15,7 +29,19 @@ public enum LocalAnalysis {
         let text = (request.results ?? []).prefix(200).compactMap {
             $0.topCandidates(1).first?.string
         }.joined(separator: "\n")
-        return FrameText(timestamp: frame.timestamp, text: String(text.prefix(16000)))
+        let classifier = VNClassifyImageRequest()
+        do {
+            try VNImageRequestHandler(cgImage: frame.image, options: [:]).perform([classifier])
+            let labels = (classifier.results ?? [])
+                .filter { $0.confidence.isFinite && $0.confidence >= 0 && $0.confidence <= 1 }
+                .prefix(5)
+                .map { SceneLabel(label: String($0.identifier.prefix(120)), score: $0.confidence) }
+            return FrameText(timestamp: frame.timestamp, text: String(text.prefix(16000)),
+                             sceneLabels: labels)
+        } catch {
+            return FrameText(timestamp: frame.timestamp, text: String(text.prefix(16000)),
+                             sceneError: "Klasyfikacja obrazu nie powiodła się dla tej klatki.")
+        }
     }
     public static func audio(_ source: URL, destination: URL) async throws {
         _ = try await MediaEngine.inspect(source)

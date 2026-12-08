@@ -20,7 +20,7 @@ struct ContentView: View {
         NavigationStack {
             List {
                 Button("Wybierz film") { importing = true }.disabled(running)
-                Text("Lokalny prototyp: tekst z wybranych klatek i opcjonalna transkrypcja mowy. Nie wykonuje jeszcze pełnej interpretacji obrazu.")
+                Text("Lokalny prototyp: tekst i sugerowane etykiety wybranych klatek oraz opcjonalna transkrypcja mowy. Etykiety mogą być błędne; to nie jest pełna interpretacja filmu.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Toggle("Rozpoznawaj mowę na urządzeniu", isOn: $transcribeSpeech)
@@ -49,6 +49,17 @@ struct ContentView: View {
                         VStack(alignment: .leading) {
                             Text("\(entry.element.timestamp, specifier: "%.1f") s").bold()
                             Text(entry.element.text.isEmpty ? "Nie wykryto tekstu" : entry.element.text)
+                            if !entry.element.sceneLabels.isEmpty {
+                                Text("Sugerowane etykiety obrazu (mogą być błędne):")
+                                    .font(.footnote)
+                                ForEach(Array(entry.element.sceneLabels.enumerated()), id: \.offset) { label in
+                                    Text("\(label.element.label) — ocena \(label.element.score, specifier: "%.2f")")
+                                        .font(.footnote)
+                                }
+                            }
+                            if let error = entry.element.sceneError {
+                                Text(error).font(.footnote).foregroundStyle(.orange)
+                            }
                         }
                     }
                     if let warning = result.transcriptionWarning {

@@ -21,6 +21,14 @@ final class LocalReportTests: XCTestCase {
         XCTAssertNil(failed.transcript)
     }
 
+    func testImageLabelsAreMarkedAsUncertainEvidence() {
+        let frame = FrameText(timestamp: 5, text: "", sceneLabels: [SceneLabel(label: "dog", score: 0.6)])
+        let report = LocalReport(duration: 10, width: 100, height: 100, frames: [frame])
+        XCTAssertTrue(report.shareText.contains("[5.0 s]"))
+        XCTAssertTrue(report.shareText.contains("dog"))
+        XCTAssertTrue(report.shareText.contains("mogą być błędne"))
+    }
+
     func testSharedTextContainsEvidenceTimestampsAndScope() {
         let report = LocalReport(duration: 12.5, width: 1920, height: 1080,
                                  frames: [FrameText(timestamp: 4.0, text: "Przykładowy napis"),

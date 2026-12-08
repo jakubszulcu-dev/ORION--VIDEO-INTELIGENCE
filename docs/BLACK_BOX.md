@@ -630,3 +630,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Wired optional on-device transcription into the native prototype: language selection, system permission, sequential audio chunks and timestamped words in the UI and share report. Unsupported on-device language or a failure produces a warning and retains the OCR result; cancellation remains explicit. External audio/model transfer is not enabled.
 - Product remains incomplete: model-based visual interpretation, reliable resumption/persistent reports, broad real-media tests, privacy cleanup under abrupt termination, and real-device acceptance are outstanding.
 - The previous Apple CI run for speech core reached a successful macOS Swift test step; final runtime and this integration's exact-head build/tests require verification. A green synthetic/unit suite does not establish speech model availability or language accuracy.
+
+
+## Local scene classification checkpoint — 2026-12-08
+
+- Added Vision image-classification suggestions with scores alongside OCR for each sampled frame. Classification failures are explicitly marked while OCR is retained. The UI and exported report label classifications as uncertain; score is a model output, not proof, and sparse sampling can miss events.
+- This remains a local deterministic evidence layer, not a multimodal language model or a complete semantic explanation of a video. No media or image is uploaded to an external provider.
+- Requires fresh exact-head Swift/app CI, actual representative images and real-device testing. No quality, supported-language or accuracy claim is made.

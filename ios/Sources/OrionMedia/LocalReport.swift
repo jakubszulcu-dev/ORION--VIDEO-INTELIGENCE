@@ -51,7 +51,7 @@ public struct LocalReport: Codable, Sendable {
     public var shareText: String {
         var lines = [
             "ORION — lokalne dane z filmu",
-            "Zakres: OCR z wybranych klatek; brak pełnej interpretacji obrazu.",
+            "Zakres: OCR i sugerowane etykiety z wybranych klatek; etykiety mogą być błędne; brak pełnej interpretacji filmu.",
             String(format: "Długość: %.1f s", duration),
             "Rozdzielczość: \(width) × \(height)",
             ""
@@ -71,6 +71,13 @@ public struct LocalReport: Codable, Sendable {
         for frame in frames {
             lines.append(String(format: "[%.1f s]", frame.timestamp))
             lines.append(frame.text.isEmpty ? "Nie wykryto tekstu" : frame.text)
+            if !frame.sceneLabels.isEmpty {
+                lines.append("Sugerowane etykiety obrazu (mogą być błędne):")
+                for label in frame.sceneLabels {
+                    lines.append(label.label + String(format: " — ocena %.2f", Double(label.score)))
+                }
+            }
+            if let error = frame.sceneError { lines.append(error) }
             lines.append("")
         }
         return lines.joined(separator: "\n")
