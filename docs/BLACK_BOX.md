@@ -609,3 +609,9 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 
 - The iOS workflow now attempts to boot an available iPhone simulator, install the unsigned simulator app and launch it. This is a startup smoke, not an interactive test of media selection, report sharing or cancellation.
 - Fresh exact-head CI is required to establish whether this runs successfully on the selected GitHub-hosted macOS environment. No claim is made for TestFlight or a physical iPhone.
+
+
+## Simulator startup time limit — 2026-12-08
+
+- The first simulator startup smoke for `6a78e3f69c9e91d66a53d654f832800422aad3aa` remained in progress for several minutes after the Swift tests and unsigned build passed. Its final outcome was not available at this checkpoint.
+- Added a five-minute limit to the simulator launch step and log the selected simulator ID so an unresponsive simulator cannot hold the full job open for 30 minutes. This changes the workflow, not product behavior. Fresh exact-head CI is required; a timeout is not a successful simulator run.
