@@ -615,3 +615,11 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 
 - The first simulator startup smoke for `6a78e3f69c9e91d66a53d654f832800422aad3aa` remained in progress for several minutes after the Swift tests and unsigned build passed. Its final outcome was not available at this checkpoint.
 - Added a five-minute limit to the simulator launch step and log the selected simulator ID so an unresponsive simulator cannot hold the full job open for 30 minutes. This changes the workflow, not product behavior. Fresh exact-head CI is required; a timeout is not a successful simulator run.
+
+
+## Offline speech implementation checkpoint — 2026-12-08
+
+- User chose to defer TestFlight and asked to finish iOS first, then begin Android. No paid services or cloud audio transfer are authorized by that choice alone.
+- Added an initial on-device-only Speech framework transcriber. The code checks on-device support, sets requiresOnDeviceRecognition, requests the system permission, segments the audio track, bounds each recognition task, maintains timestamps against the video and attempts to remove each temporary clip. Missing permission or unavailable on-device language fails with an explicit error. No remote model/provider is configured.
+- Speech transcription is not yet wired into the UI at this checkpoint. The code, actual language support, cancellation, audio privacy and output quality require fresh Apple CI and real-device validation. Synthetic planning tests do not establish transcription accuracy.
+- Latest earlier verified source tree: PR CI run 48030947772, synthetic merge commit 99138e7e125a6a996aa1b8114ae1464770d141d4, tree ce593faa36e5bd23160e4895caaf69c7c90beb7c, matching head 7c1a6614fecc695ec0d4ace6d26224f12abc3fdb. Seven Swift tests, unsigned simulator build and simulator startup passed. No device or end-to-end file-picker test.

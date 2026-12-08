@@ -16,4 +16,5 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.orion.video
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "ORION używa lokalnego rozpoznawania mowy do przygotowania transkrypcji filmu."
         SWIFT_VERSION: "5.0"
