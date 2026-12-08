@@ -644,3 +644,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Added bounded, atomic JSON storage of the most recent derived report in the app container, with local deletion and error feedback. On iOS, the report uses complete file protection and the report directory is excluded from backup; no original video is intentionally persisted. A failed save is displayed and must not be presented as durable storage.
 - The previous report remains visible during a new run and is replaced only after a new result is produced; sharing and deletion are disabled while a run is active. Tests cover a report round trip, deletion, corrupt data and the size bound.
 - Device backup/exclusion, file-protection behavior, user interaction and cleanup after force termination remain unverified. Only the most recent report is retained; long-running job resumption and a full history are not implemented.
+
+
+## Generated-media integration test — 2026-12-08
+
+- Added an AVFoundation integration test that creates a synthetic H.264 video, inspects it through MediaEngine, checks three frame timestamps, and confirms audio extraction rejects a video with no audio track.
+- This exercises real media creation/decoding in the macOS test environment, without user footage. It does not test speech recognition, real-world codecs, memory/thermal limits, an iPhone or full semantic video interpretation.
+- The new test and all recent persistence/speech/image changes require latest-head CI and device validation.
