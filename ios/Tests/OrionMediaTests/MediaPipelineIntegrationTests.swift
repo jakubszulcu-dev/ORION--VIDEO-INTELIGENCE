@@ -73,6 +73,14 @@ final class MediaPipelineIntegrationTests: XCTestCase {
         for (index, time) in timestamps.enumerated() {
             XCTAssertEqual(time, Double(index), accuracy: 0.2)
         }
+        let report = try await LocalReport.analyze(video)
+        XCTAssertEqual(report.width, 128)
+        XCTAssertEqual(report.height, 128)
+        XCTAssertEqual(report.frames.count, 1)
+        XCTAssertEqual(report.frames[0].timestamp, 0, accuracy: 0.2)
+        XCTAssertNil(report.transcript)
+        XCTAssertTrue(report.shareText.contains("brak transkrypcji"))
+
         do {
             try await LocalAnalysis.audio(video, destination: root.appendingPathComponent("audio.m4a"))
             XCTFail("Video without an audio track must not yield an audio file")

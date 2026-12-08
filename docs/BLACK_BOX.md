@@ -694,3 +694,9 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 
 - Added a native XCUITest target to check that the main screen opens and that the user can toggle offline speech recognition. The simulator workflow now invokes the test after installing and launching the app; the Swift test step has a bounded timeout.
 - This does not test real media selection, speech recognition, image quality or iPhone hardware. Test and build success must be established on the exact new head; the test may reveal environment or UI defects.
+
+
+## Synthetic media to report — 2026-12-08
+
+- Extended the generated H.264 integration test beyond frame decoding to run the local report path including Vision OCR and image classification on a synthetic frame, then inspect the resulting report and confirm the transcript is absent when none was requested.
+- This is one deterministic, silent synthetic clip, not a complete real-world corpus or a speech/model quality test. Latest exact-head Apple CI and real-device acceptance remain necessary.
