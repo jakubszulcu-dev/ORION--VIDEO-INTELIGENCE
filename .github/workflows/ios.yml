@@ -31,6 +31,7 @@ jobs:
           xcodebuild -version
           swift --version
       - name: Run Swift package tests on macOS
+        timeout-minutes: 5
         working-directory: ios
         run: swift test
       - name: Install XcodeGen
@@ -46,8 +47,8 @@ jobs:
           xcodebuild -project Orion.xcodeproj -scheme Orion \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/orion-derived" CODE_SIGNING_ALLOWED=NO build
-      - name: Launch app in iOS Simulator
-        timeout-minutes: 5
+      - name: Launch app and test UI in iOS Simulator
+        timeout-minutes: 10
         shell: bash
         run: |
           set -euo pipefail
@@ -59,3 +60,8 @@ jobs:
           xcrun simctl bootstatus "$device_id" -b
           xcrun simctl install "$device_id" "$RUNNER_TEMP/orion-derived/Build/Products/Debug-iphonesimulator/Orion.app"
           xcrun simctl launch "$device_id" dev.orion.video
+          cd ios
+          xcodebuild -project Orion.xcodeproj -scheme Orion \
+            -destination "platform=iOS Simulator,id=$device_id" \
+            -derivedDataPath "$RUNNER_TEMP/orion-derived" \
+            -only-testing:OrionUITests CODE_SIGNING_ALLOWED=NO test

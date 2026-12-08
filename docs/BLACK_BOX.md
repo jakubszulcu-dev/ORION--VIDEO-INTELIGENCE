@@ -688,3 +688,9 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Added progress reporting after each successfully processed video frame and each successfully completed audio-recognition chunk. The UI distinguishes initial copying, image analysis, speech preparation and audio chunks. It does not claim progress through a clip that has not completed.
 - Extended the synthetic-video integration test to verify that frame progress is reported in order and only after each frame is consumed. Latest-head compilation, tests and device behavior remain to be checked.
 - Previous source tree for `03bb550fd9117c282efd4603e043e6a80085be7b` passed PR CI: 17 Swift tests, unsigned simulator build and simulator startup, run 48036630567 (synthetic merge tree identical to the branch tree). It did not establish speech accuracy.
+
+
+## iOS interface smoke test checkpoint — 2026-12-08
+
+- Added a native XCUITest target to check that the main screen opens and that the user can toggle offline speech recognition. The simulator workflow now invokes the test after installing and launching the app; the Swift test step has a bounded timeout.
+- This does not test real media selection, speech recognition, image quality or iPhone hardware. Test and build success must be established on the exact new head; the test may reveal environment or UI defects.
