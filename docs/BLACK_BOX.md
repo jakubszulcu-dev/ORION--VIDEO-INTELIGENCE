@@ -709,3 +709,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Added a unit test checking the effective asset referenceRestrictions value and rejecting an HTTPS input. The generated valid H.264 integration test remains in place.
 - Apple documentation: https://developer.apple.com/documentation/avfoundation/avurlassetreferencerestrictionskey and https://developer.apple.com/documentation/avfoundation/avassetreferencerestrictions/forbidall.
 - This is a hardening measure, not proof that all malformed media, HLS or network access attempts are blocked. Real malicious-reference integration tests, Apple CI on this exact head, and real-device checks are required.
+
+
+## Simulator UI test failure and follow-up — 2026-12-08
+
+- PR run https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48038546420 failed on UI test `testMainScreenAndSpeechToggle`. The screen and switch existed, but tapping the switch accessibility element's default center produced the unchanged value `1`. Exact tested synthetic merge `c549e2eebdfc990947686ae2eacf691636d0c166` has the same tree as branch head `69a531fc01035ce7a9977278b1d20bf8050f473b`.
+- Hypothesis, not yet proven: SwiftUI exposes the entire toggle row as one accessibility element and its center may target the label, not the actual switch. The follow-up test explicitly taps the trailing switch area, waits for a real value change, then taps again and requires the original value to return. It does not drop the interaction assertion.
+- The issue remains NOT VERIFIED until the new exact-head UI test passes. Physical-device interaction remains untested.
