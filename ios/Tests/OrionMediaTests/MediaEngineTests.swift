@@ -1,7 +1,14 @@
 import XCTest
+import AVFoundation
 @testable import OrionMedia
 
 final class MediaEngineTests: XCTestCase {
+    func testLocalAssetForbidsExternalMediaReferences() throws {
+        let asset = try MediaEngine.localAsset(URL(fileURLWithPath: "/unused-local-file.mov"))
+        XCTAssertEqual(asset.referenceRestrictions, .forbidAll)
+        XCTAssertThrowsError(try MediaEngine.localAsset(URL(string: "https://example.com/video.mov")!))
+    }
+
     func testRemoteInputRejected() async {
         do {
             _ = try await MediaEngine.inspect(URL(string: "https://example.com/video.mp4")!)

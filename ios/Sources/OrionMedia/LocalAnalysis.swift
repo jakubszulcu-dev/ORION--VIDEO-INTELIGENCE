@@ -47,7 +47,7 @@ public enum LocalAnalysis {
         _ = try await MediaEngine.inspect(source)
         guard destination.isFileURL, !FileManager.default.fileExists(atPath: destination.path)
         else { throw MediaError.invalidInput }
-        let asset = AVURLAsset(url: source)
+        let asset = try MediaEngine.localAsset(source)
         guard !(try await asset.loadTracks(withMediaType: .audio)).isEmpty,
               let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A)
         else { throw MediaError.invalidInput }

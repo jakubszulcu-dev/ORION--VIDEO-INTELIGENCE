@@ -700,3 +700,12 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 
 - Extended the generated H.264 integration test beyond frame decoding to run the local report path including Vision OCR and image classification on a synthetic frame, then inspect the resulting report and confirm the transcript is absent when none was requested.
 - This is one deterministic, silent synthetic clip, not a complete real-world corpus or a speech/model quality test. Latest exact-head Apple CI and real-device acceptance remain necessary.
+
+
+## Local media external-reference restriction — 2026-12-08
+
+- Source review found that native iOS AVURLAsset instances were constructed using the default reference policy. Container files can reference media outside their own file; a local path alone does not prove that external references are disallowed.
+- Centralized construction of local AVURLAsset instances and explicitly set AVURLAssetReferenceRestrictionsKey to AVAssetReferenceRestrictions.forbidAll for inspection, frame extraction, audio export and speech's temporary clip inspection. Non-file URLs are rejected at the helper boundary.
+- Added a unit test checking the effective asset referenceRestrictions value and rejecting an HTTPS input. The generated valid H.264 integration test remains in place.
+- Apple documentation: https://developer.apple.com/documentation/avfoundation/avurlassetreferencerestrictionskey and https://developer.apple.com/documentation/avfoundation/avassetreferencerestrictions/forbidall.
+- This is a hardening measure, not proof that all malformed media, HLS or network access attempts are blocked. Real malicious-reference integration tests, Apple CI on this exact head, and real-device checks are required.

@@ -148,7 +148,7 @@ public enum OfflineSpeech {
         }
         try Task.checkCancellation()
         guard exporter.status == .completed else { throw OfflineSpeechError.exportFailed }
-        let exportedDuration = try await AVURLAsset(url: output).load(.duration).seconds
+        let exportedDuration = try await MediaEngine.localAsset(output).load(.duration).seconds
         guard exportedDuration.isFinite, exportedDuration >= max(0, chunk.duration - 0.5) else {
             throw OfflineSpeechError.exportFailed
         }
@@ -164,7 +164,7 @@ public enum OfflineSpeech {
               let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language)),
               recognizer.supportsOnDeviceRecognition else { throw OfflineSpeechError.unavailable }
 
-        let asset = AVURLAsset(url: url)
+        let asset = try MediaEngine.localAsset(url)
         guard let track = try await asset.loadTracks(withMediaType: .audio).first else {
             throw OfflineSpeechError.noAudio
         }
