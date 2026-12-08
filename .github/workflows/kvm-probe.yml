@@ -1,0 +1,49 @@
+name: KVM capability probe
+on:
+  push:
+    branches: [bootstrap/v1]
+    paths: [".github/workflows/kvm-probe.yml"]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check KVM without booting a guest
+        run: |
+          set -eu
+          probe="$RUNNER_TEMP/orion-kvm-probe.py"
+          cat >"$probe" <<'PY'
+          import errno
+          import fcntl
+          import os
+
+          phase = "open"
+          try:
+              with os.fdopen(os.open("/dev/kvm", os.O_RDWR), "rb", buffering=0) as device:
+                  phase = "get-api-version"
+                  version = fcntl.ioctl(device, 0xAE00, 0)
+                  if version != 12:
+                      raise RuntimeError(f"Unexpected KVM API version: {version}")
+                  phase = "create-empty-vm"
+                  vm = fcntl.ioctl(device, 0xAE01, 0)
+                  os.close(vm)
+          except OSError as exc:
+              raise SystemExit(f"KVM_UNAVAILABLE: {phase}: {errno.errorcode.get(exc.errno)}")
+          print("KVM_EMPTY_VM_OK: no guest OS, vCPU, or guest memory was started")
+          PY
+          if [[ -c /dev/kvm ]]; then
+            stat -c 'KVM device: %U:%G %a' /dev/kvm
+          fi
+          id
+          if response=$(python3 "$probe" 2>&1); then
+            printf '%s\n' "$response"
+          else
+            printf '%s\n' "$response"
+            # Retry only as the same non-root runner user with the standard
+            # device group, scoped to this probe. Never chmod the device, write
+            # group membership, run the probe as root, or boot a guest.
+            [[ "$response" == "KVM_UNAVAILABLE: open: EACCES" ]]
+            [[ -c /dev/kvm && "$(stat -c %G /dev/kvm)" == "kvm" ]]
+            sudo -n -u "$(id -un)" -g kvm -- /usr/bin/python3 "$probe"
+          fi

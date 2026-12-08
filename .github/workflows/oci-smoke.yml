@@ -1,0 +1,37 @@
+name: OCI smoke (synthetic media)
+on:
+  push:
+    branches: [bootstrap/v1]
+    paths:
+      - ".github/workflows/oci-smoke.yml"
+      - "packaging/media-worker/Containerfile"
+      - "scripts/oci_smoke.py"
+      - "src/orion_video/oci_*.py"
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build candidate from pinned Debian snapshot
+        run: |
+          /usr/bin/podman --remote=false build --platform linux/amd64 \
+            --iidfile "$RUNNER_TEMP/orion-worker.iid" \
+            -f packaging/media-worker/Containerfile packaging/media-worker
+      - name: Inventory installed packages
+        run: |
+          /usr/bin/podman --remote=false run --pull=never --rm --network=none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --entrypoint=/usr/bin/dpkg-query "$(cat "$RUNNER_TEMP/orion-worker.iid")" \
+            -W -f='${Package}\t${Version}\n'
+      - name: Check rootless Podman capabilities
+        run: |
+          PYTHONPATH=src python3 -c 'from orion_video.oci_preflight import preflight_local_host; print(preflight_local_host())'
+      - name: Verify isolation and smoke-test worker
+        env:
+          PYTHONPATH: src
+        run: python3 scripts/oci_smoke.py "$RUNNER_TEMP/orion-worker.iid"

@@ -1,0 +1,19 @@
+name: Orion
+options:
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  OrionMedia:
+    path: .
+targets:
+  Orion:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: OrionMedia
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.orion.video
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
