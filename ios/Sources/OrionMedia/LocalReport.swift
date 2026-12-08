@@ -59,8 +59,8 @@ public struct LocalReport: Codable, Sendable {
         if let transcript {
             lines.append("Transkrypcja lokalna (\(transcriptLanguage ?? "nieznany język")):")
             if transcript.isEmpty { lines.append("Nie otrzymano tekstu transkrypcji.") }
-            for word in transcript {
-                lines.append(String(format: "[%.1f–%.1f s] ", word.start, word.end) + word.text)
+            for phrase in TranscriptFormatter.phrases(transcript) {
+                lines.append(String(format: "[%.1f–%.1f s] ", phrase.start, phrase.end) + phrase.text)
             }
         } else {
             lines.append("brak transkrypcji")

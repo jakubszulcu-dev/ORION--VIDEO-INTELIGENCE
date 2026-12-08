@@ -83,13 +83,14 @@ struct ContentView: View {
                         Text(warning).foregroundStyle(.orange)
                     }
                     if let transcript = result.transcript {
+                        let phrases = TranscriptFormatter.phrases(transcript)
                         Section("Transkrypcja") {
-                            if transcript.isEmpty { Text("Nie otrzymano tekstu transkrypcji.") }
-                            ForEach(Array(transcript.prefix(300).enumerated()), id: \.offset) { entry in
+                            if phrases.isEmpty { Text("Nie otrzymano tekstu transkrypcji.") }
+                            ForEach(Array(phrases.prefix(300).enumerated()), id: \.offset) { entry in
                                 Text("\(entry.element.start, specifier: "%.1f") s — \(entry.element.text)")
                             }
-                            if transcript.count > 300 {
-                                Text("Pozostałe słowa znajdują się w udostępnionym raporcie.")
+                            if phrases.count > 300 {
+                                Text("Pozostała transkrypcja znajduje się w udostępnionym raporcie.")
                             }
                         }
                     }

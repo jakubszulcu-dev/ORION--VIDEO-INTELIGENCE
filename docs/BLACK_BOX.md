@@ -666,3 +666,11 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Exact head `e150c753c4e5a68a74234de5234bc3be78ad9ca3`: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48034438429 succeeded; 14 Swift tests passed, including generated H.264 media with timestamp assertions; unsigned iOS Simulator build and simulator launch passed. Python CI push also passed. This does not verify speech accuracy or iPhone execution.
 - After stream interruption, resumed from that head. Added one-time startup cleanup for directories under the app temporary directory named `orion-` plus a valid UUID. It skips unrelated paths and symbolic links. Cleanup errors are shown, and temporary working directories request complete iOS file protection. The UI also reports cleanup errors at the end of a run.
 - Added a regression test with abandoned and unrelated directories and a symlink. Exact-head tests and real-device file-protection / interruption behavior are pending. It is not a guarantee of deletion from storage hardware or backups.
+
+
+## Recovery, documentation and readable transcript — 2026-12-08
+
+- Resumed after an interrupted stream. At the start, exact head `e150c753c4e5a68a74234de5234bc3be78ad9ca3` had a successful push iOS workflow with 14 Swift tests, generated H.264 timestamp regression, unsigned simulator build and simulator startup.
+- Added one-time cleanup of orphaned app-created temporary directories and iOS file-protection settings on follow-up head `934bb6b85b083c519b7f2052fd4bf08a7f2e391b`. Its Swift tests reached success; complete exact-head CI must be checked separately.
+- Updated outdated README, iOS status, agent mission and historical PWA spec to reflect the owner's local-first native iOS direction and the later Android request. The legacy Python CLI and isolated-backend restrictions remain in force; no new paid service or cloud transfer is enabled.
+- Added bounded transcript phrase grouping to improve readability while retaining word-level timestamps in the persisted data. Tests cover a pause and word preservation. Exact-head tests and real-device speech quality remain pending.
