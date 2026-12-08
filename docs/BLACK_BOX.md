@@ -596,3 +596,10 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 
 - Exact head `f8a6fd3aa7157b33d03b0600c3b46052d8352d66`: macOS iOS workflow https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48029489370 completed successfully. Xcode 16.4; five Swift package tests passed on macOS and the unsigned simulator app built. Linux Python CI https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48029489254 passed. The file-picker flow and deletion were not exercised on a simulator or physical device; process termination may leave temporary files.
 - Follow-up adds an explicitly user-invoked share sheet for a timestamped OCR-only text report and a formatter regression test. It does not transcribe, interpret scenes or automatically transmit media. Validate this follow-up on its own exact head before claiming it passes.
+
+
+## Long-video sampling correction — 2026-12-08
+
+- Source review found that 60 samples at a fixed 10-second interval cover only the first ten minutes even when a longer file is accepted. That could silently omit most of a long video.
+- The follow-up spreads the same 60-frame upper bound across the full duration for videos longer than ten minutes, and adds a regression test for short, 20-minute and six-hour durations. It remains sparse OCR sampling, not comprehensive video understanding; transient events between sampled frames can be missed.
+- Requires fresh exact-head macOS CI and real video/device validation. The preceding OCR share change likewise awaits exact-head verification.
