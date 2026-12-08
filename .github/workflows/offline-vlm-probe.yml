@@ -1,0 +1,68 @@
+name: Offline VLM synthetic probe
+
+on:
+  push:
+    branches: ["research/ios-local-vlm-probe"]
+    paths: [".github/workflows/offline-vlm-probe.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned upstream inference source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 6e782a1e679bc9dcc1d9ea65b0f97baa97666008
+          path: llama
+          persist-credentials: false
+      - name: Build CPU-only experimental inference tool
+        run: |
+          cmake -S llama -B "$RUNNER_TEMP/llama-build" -DLLAMA_CURL=OFF -DGGML_NATIVE=OFF -DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/llama-build" --target llama-mtmd-cli -j 2
+      - name: Download fixed model and verify SHA-256
+        run: |
+          set -euo pipefail
+          revision=a48f519adb9e5a5f262e3a5004fb9a88fcfca54e
+          base="https://huggingface.co/ggml-org/SmolVLM2-256M-Video-Instruct-GGUF/resolve/$revision"
+          curl --fail --silent --show-error --location --max-time 300 --max-filesize 140000000 "$base/SmolVLM2-256M-Video-Instruct-Q4_K_M.gguf" -o "$RUNNER_TEMP/model.gguf"
+          curl --fail --silent --show-error --location --max-time 300 --max-filesize 115000000 "$base/mmproj-SmolVLM2-256M-Video-Instruct-Q8_0.gguf" -o "$RUNNER_TEMP/mmproj.gguf"
+          echo "159de7db92a9f5817c05ed2527fc7ca223939e7cca06589051fc34d5dca1cffa  $RUNNER_TEMP/model.gguf" | sha256sum --check
+          echo "05d5751132244a6ebd64cba9b34898c0d874b2cb78159d758e1d4da3aad91581  $RUNNER_TEMP/mmproj.gguf" | sha256sum --check
+      - name: Generate synthetic image
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          width = height = 96
+          pixels = bytearray()
+          for y in range(height):
+              for x in range(width):
+                  pixels.extend((230, 20, 20) if x < width // 2 else (20, 20, 230))
+          target = Path(os.environ["RUNNER_TEMP"]) / "synthetic.ppm"
+          target.write_bytes(f"P6\n{width} {height}\n255\n".encode() + pixels)
+          PY
+      - name: Run bounded local inference on synthetic image
+        run: |
+          set -euo pipefail
+          binary="$RUNNER_TEMP/llama-build/bin/llama-mtmd-cli"
+          for language in en pl; do
+            if [ "$language" = en ]; then
+              prompt="Describe the image briefly."
+            else
+              prompt="Opisz krótko, co znajduje się na obrazie."
+            fi
+            echo "Synthetic probe language: $language"
+            MTMD_TEST_RESPONSE_MARKER=ORION_RESPONSE_START timeout 240 "$binary" \
+              -m "$RUNNER_TEMP/model.gguf" --mmproj "$RUNNER_TEMP/mmproj.gguf" \
+              --image "$RUNNER_TEMP/synthetic.ppm" -p "$prompt" \
+              -n 64 -t 2 -ngl 0 --no-mmproj-offload --temp 0 --no-warmup \
+              > "$RUNNER_TEMP/$language.log" 2>&1
+            grep -q ORION_RESPONSE_START "$RUNNER_TEMP/$language.log"
+            tail -n 45 "$RUNNER_TEMP/$language.log"
+          done
