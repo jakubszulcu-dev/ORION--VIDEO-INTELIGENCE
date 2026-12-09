@@ -16,6 +16,9 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Replacing the existing public deployment was blocked pending explicit approval. Live remains on the previous release; no production URL or security changes were made by candidate. Test here is not acceptance on a physical device.
 
 
+- **Published after explicit approval:** AppDeploy snapshot `1796789184881`, same public URL, READY; frontend and network QA reported no errors. Independent live Chromium smoke (390 × 844) returned HTTP 200, analyzed the example into 3 frames, downloaded `orion-do-analizy.txt`, found the 20 s evidence timestamp and confirmed that no image data appeared in TXT. Not a physical iPhone test. The only AppDeploy advisory was that the test manifest has 6 scenarios rather than the suggested 3–5.
+
+
 ## Current handoff: backend evidence, iPhone acceptance ahead — 2026-12-07
 
 - Mobile prototype `ae0d2a3a54de2b5832f414010750cf6552969a2d` passed
