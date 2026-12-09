@@ -2,6 +2,12 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## Browser parity audit and local evidence export — 2026-12-09
+
+- The original /watch-inspired goal was timestamped visual and audio evidence for ChatGPT, from a local video or a supported link. Browser release a7a6dd9 verifies sampled frames, caption-file import, optional frame OCR, and local JSON reports; this is not visual scene understanding or speech transcription.
+- Added explicit text-only export with playback positions, frame metrics, cached OCR, and imported captions. Export bounds and labels source text as data, and includes no images or audio. The browser does not share it automatically. Tested with the existing media suite and three additional evidence tests (12 passed).
+- Remaining acceptance: direct public link import without a server-side media proxy, timestamped on-device speech transcription, semantic image analysis, and testing on physical iPhone/Android. Keep the offline/local rule, do not add a remote inference service, and verify any pinned local ASR runtime with permitted Polish/English audio and a network trace before offering it.
+
 
 ## Current handoff: backend evidence, iPhone acceptance ahead — 2026-12-07
 

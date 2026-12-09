@@ -1,6 +1,7 @@
 import { analyze, parseCaptions, MAX_CAPTION_BYTES, MAX_VIDEO_BYTES, MAX_FRAMES } from './media.mjs';
 import { demoFile, poster } from './demo.mjs';
 import { recognizeFrame } from './ocr.mjs';
+import { evidenceText } from './evidence.mjs';
 
 const element = id => document.getElementById(id);
 const storageKey = 'orion-video.latest-report.v1';
@@ -43,6 +44,7 @@ function refreshControls() {
   element('progress-row').hidden = !busy;
   element('save').disabled = !report || busy || Boolean(ocrJob);
   element('export').disabled = !report || busy || Boolean(ocrJob);
+  element('export-evidence').disabled = !report || busy || Boolean(ocrJob);
   element('ocr').disabled = !report || busy || Boolean(ocrJob);
   element('cancel-ocr').hidden = !ocrJob;
   element('ocr-language').disabled = busy || Boolean(ocrJob);
@@ -299,16 +301,21 @@ element('save').addEventListener('click', () => {
     element('save').textContent = 'Zapisano na urządzeniu';
   } catch { status('Brak miejsca lub dostępu do zapisu. Możesz pobrać raport jako JSON.', true); }
 });
-element('export').addEventListener('click', () => {
-  if (!report) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'}));
+function downloadReport(body, type, filename) {
+  const url = URL.createObjectURL(new Blob([body], { type }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'orion-raport.json';
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+element('export').addEventListener('click', () => {
+  if (report) downloadReport(JSON.stringify(report, null, 2), 'application/json', 'orion-raport.json');
+});
+element('export-evidence').addEventListener('click', () => {
+  if (report) downloadReport(evidenceText(report), 'text/plain;charset=utf-8', 'orion-do-analizy.txt');
 });
 element('clear').addEventListener('click', () => {
   stopOCR();

@@ -43,7 +43,9 @@
       </aside>
     </div>
     <section class="panel report" id="report" hidden aria-labelledby="report-title">
-      <div class="report-header"><div><p class="eyebrow">WYNIK ANALIZY</p><h2 id="report-title" tabindex="-1">Raport</h2><p id="report-name"></p></div><div class="report-actions"><button class="secondary" id="save">Zapisz na urządzeniu</button><button class="secondary" id="export">Pobierz JSON</button></div></div>
+      <div class="report-header"><div><p class="eyebrow">WYNIK ANALIZY</p><h2 id="report-title" tabindex="-1">Raport</h2><p id="report-name"></p></div><div class="report-actions"><button class="secondary" id="save">Zapisz na urządzeniu</button><button class="secondary" id="export">Pobierz JSON</button>
+            <button type="button" class="secondary" id="export-evidence" aria-describedby="evidence-hint">Pobierz TXT do ChatGPT</button>
+            <small id="evidence-hint">TXT zawiera czasy, napisy i odczytany OCR, bez klatek i dźwięku. Nic nie jest wysyłane automatycznie.</small></div></div>
       <dl class="stats"><div><dt>Czas trwania</dt><dd id="duration"></dd></div><div><dt>Wymiary</dt><dd id="dimensions"></dd></div><div><dt>Klatki</dt><dd id="count"></dd></div><div><dt>Rozmiar pliku</dt><dd id="size"></dd></div></dl>
       <h3>Klatki filmu</h3><p class="hint">Wybierz klatkę, aby powiększyć obraz lub odczytać z niego tekst.</p>
       <div id="frames" class="frames" aria-label="Próbki klatek"></div>

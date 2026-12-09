@@ -83,5 +83,20 @@
       "Start the example and use Anuluj analizę if processing is still active, then run the example again."
     ],
     "expected": "Invalid media and captions show a readable error. A subsequent example run yields the complete 24-second report."
+  },
+  {
+    "name": "Download a bounded text evidence report",
+    "viewport": "mobile",
+    "covers": [
+      "timestamped text-only evidence",
+      "explicit TXT export",
+      "no automatic sharing"
+    ],
+    "description": "Checks the separate optional export after local analysis, without transferring media.",
+    "steps": [
+      "Click Analizuj przykład and wait for Raport.",
+      "Click Pobierz TXT do ChatGPT."
+    ],
+    "expected": "The text download is named orion-do-analizy.txt and contains evidence timestamps, a clear transcription limitation and no embedded image, audio or URL to the source file."
   }
 ]
