@@ -1,0 +1,87 @@
+[
+  {
+    "name": "Decode the bundled clip and select evidence",
+    "sanity": true,
+    "viewport": "mobile",
+    "covers": [
+      "local H.264 decoding",
+      "frame timeline",
+      "dimensions and duration",
+      "mobile report"
+    ],
+    "description": "Checks measurements and real sampled images on a narrow screen.",
+    "steps": [
+      "Click Analizuj przykład and wait for Raport.",
+      "Select the last timestamp thumbnail."
+    ],
+    "expected": "The report shows ORION-demo.mp4, 00:24, 384 × 216 and 3 frames. The last selected thumbnail shows the final scene."
+  },
+  {
+    "name": "Read frame text and export the report",
+    "viewport": "desktop",
+    "covers": [
+      "offline OCR in Polish and English",
+      "language choice",
+      "JSON export"
+    ],
+    "description": "Checks on-device text recognition and user initiated JSON download.",
+    "steps": [
+      "Click Analizuj przykład and wait for Raport.",
+      "With the first frame selected click Odczytaj tekst z klatki. Wait for text, choose Angielski and repeat.",
+      "Click Pobierz JSON."
+    ],
+    "expected": "Both languages find ORION on the first frame. A JSON report is downloaded."
+  },
+  {
+    "name": "Store, reopen and delete",
+    "viewport": "mobile",
+    "covers": [
+      "explicit persistence",
+      "reload and reopen",
+      "deletion confirmation",
+      "discard current report"
+    ],
+    "description": "Verifies the report survives reload only after an explicit save and can be removed.",
+    "steps": [
+      "Click Analizuj przykład, wait for the report and click Zapisz na urządzeniu.",
+      "Reload and click Otwórz zapisany raport. Click Zamknij raport.",
+      "Click Usuń zapis then Zachowaj. Click Usuń zapis again and confirm Tak, usuń zapis. Reload."
+    ],
+    "expected": "The saved example reopens after reload. Cancelling deletion keeps it available. After confirmed deletion the saved report section stays absent."
+  },
+  {
+    "name": "Import a local movie with timed captions",
+    "viewport": "desktop",
+    "covers": [
+      "video file selection",
+      "subtitle import",
+      "sampling interval",
+      "literal caption text",
+      "real-file analysis"
+    ],
+    "description": "Verifies the local picker workflow with a real video and SRT captions.",
+    "steps": [
+      "Use Wybierz film to choose a short local H.264 MP4 fixture.",
+      "Use Dodaj SRT / VTT to pick an SRT fixture with a single timed entry containing Test ORION.",
+      "Select 2 sekundy, click Analizuj film, open Napisy in the report."
+    ],
+    "expected": "The source filename and sampled frames are visible. The caption list displays Test ORION with its time range."
+  },
+  {
+    "name": "Reject invalid input and recover",
+    "viewport": "mobile",
+    "covers": [
+      "invalid container",
+      "empty subtitle rejection",
+      "recovery and retry",
+      "analysis cancellation"
+    ],
+    "description": "Checks errors and recovery without leaving a partial report.",
+    "steps": [
+      "Choose a small text file renamed invalid.mp4 and try Analizuj film.",
+      "Select an empty subtitle file through Dodaj SRT / VTT.",
+      "Start the example and use Anuluj analizę if processing is still active, then run the example again."
+    ],
+    "expected": "Invalid media and captions show a readable error. A subsequent example run yields the complete 24-second report."
+  }
+]
