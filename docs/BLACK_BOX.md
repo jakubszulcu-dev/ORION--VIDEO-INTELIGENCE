@@ -9,6 +9,13 @@ This file is the durable handoff log for future AI agents and contributors. Upda
 - Remaining acceptance: direct public link import without a server-side media proxy, timestamped on-device speech transcription, semantic image analysis, and testing on physical iPhone/Android. Keep the offline/local rule, do not add a remote inference service, and verify any pinned local ASR runtime with permitted Polish/English audio and a network trace before offering it.
 
 
+### Browser verification of candidate 661b4ff — 2026-12-09
+
+- Headless Chromium at a 390 × 844 viewport: built-in H.264 example exported the expected TXT, including the 20 s timestamp and no image data. Existing and new unit tests: 12 passed.
+- Public-media files were explicitly downloaded before use and passed through candidate's real local file picker and JSON report. After page load, zero HTTP requests during import, analysis and export: [MDN Flower WebM](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm) 5.059 s at 960 × 540 and 3 frames; [MDN Flower MP4](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4) 5.055 s at 960 × 540 and 3 frames; [MDN Rabbit MP4](https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/rabbit320.mp4) 7.8 s at 320 × 240 and 4 frames; [Sintel excerpt](https://raw.githubusercontent.com/mdn/shared-assets/main/videos/sintel-short.mp4) 120 s at 720 × 306 and 12 frames. Separate cloud Chrome check on the publicly deployed baseline passed Flower WebM (frames at 0, 2 and 4 s).
+- Replacing the existing public deployment was blocked pending explicit approval. Live remains on the previous release; no production URL or security changes were made by candidate. Test here is not acceptance on a physical device.
+
+
 ## Current handoff: backend evidence, iPhone acceptance ahead — 2026-12-07
 
 - Mobile prototype `ae0d2a3a54de2b5832f414010750cf6552969a2d` passed
