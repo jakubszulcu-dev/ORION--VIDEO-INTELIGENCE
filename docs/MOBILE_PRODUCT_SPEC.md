@@ -1,6 +1,6 @@
 # Mobile-first product specification
 
-**Status:** Approved product direction; design only, not implemented.  
+**Status:** Historical PWA/backend proposal, superseded by the owner's later local-first native iOS direction. Retained as future reference; it does not describe the current app.  
 **Date:** 2026-12-07
 
 ## Product promise

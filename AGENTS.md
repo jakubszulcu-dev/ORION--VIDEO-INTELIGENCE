@@ -1,7 +1,7 @@
 # ORION Video Intelligence — agent operating rules
 
 ## Product mission
-Build an evidence-first video intelligence product that can be used from a phone by people who do not own a computer. The planned end-user client is a responsive web app / PWA. Heavy media processing belongs in a controlled backend worker; never require end users to install Python, FFmpeg, a terminal, or a desktop agent.
+Build an evidence-first video intelligence product usable from a phone without Python, FFmpeg, a terminal, or a desktop agent. The owner approved a local-first native iOS app and asked for Android work after the iOS work. The earlier web/PWA plus backend architecture is historical and remains a separate possible design, not the current native app.
 
 ## Source of truth
 - Read `README.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, `docs/THREAT_MODEL.md`, `docs/MEDIA_SANDBOX.md`, `docs/PHASES.md`, and `docs/BLACK_BOX.md` before material architectural changes.
@@ -10,7 +10,7 @@ Build an evidence-first video intelligence product that can be used from a phone
 - Treat code, tests, CI logs, and live repository state as evidence. Never claim a change or test passed without checking the actual result.
 
 ## Hard security boundaries
-- Current supported behavior is local-only. URL downloading, yt-dlp execution, transcription, model calls, cloud upload, and public API are not implemented unless a later approved phase explicitly enables them.
+- Current behavior is local-only. Native iOS has an experimental on-device-only Speech path and local Vision classification; their quality and real-device behavior are unverified. Python URL downloading, yt-dlp execution, external model calls, cloud upload, and public API are not implemented unless a later approved phase explicitly enables them.
 - The current CLI still executes FFmpeg/FFprobe on the host. Do not describe hostile-media processing as sandboxed until the fail-closed OCI worker and real isolation tests are implemented.
 - Never add a host-process fallback when a sandbox runtime or required control is unavailable.
 - The local media worker must have no network. Downloader/egress gateway is a separate future boundary; do not combine it with the local worker.
@@ -22,9 +22,9 @@ Build an evidence-first video intelligence product that can be used from a phone
 - No paid infrastructure/API, production deployment, or user-data transfer without separate explicit approval.
 
 ## Mobile-first acceptance criteria
-- End users can complete the intended workflow from a modern phone browser without a desktop or terminal.
-- Uploads must be resumable/retryable on unreliable mobile networks, bounded by file/duration/quota limits, cancellable, and explicit about destination and retention.
-- The phone is a thin client; it never runs FFmpeg or holds worker/storage credentials.
+- End users can complete the intended workflow on their phone without a desktop or terminal.
+- Local imports and jobs must be bounded and cancellable. Any future upload must be resumable, bounded, and explicit about destination and retention.
+- Native local processing uses platform APIs. Never embed worker, storage, or provider credentials in client code. Any future backend worker remains isolated as specified.
 - Job status, errors, progress, and results are readable on narrow screens and usable with touch and assistive technologies.
 - Users can inspect and delete their original media and derived artifacts according to a documented retention policy.
 - Infrastructure cost is bounded; do not promise unlimited free video processing.

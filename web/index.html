@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; media-src blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101619">
+  <title>ORION Video Intelligence</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <header class="mast"><div class="mast-inner">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38"><rect x="1" y="1" width="40" height="40" rx="11" fill="#153e39"/><g fill="none" stroke="#76efcd" stroke-width="2.5"><ellipse cx="21" cy="21" rx="15" ry="7" transform="rotate(-43 21 21)"/><circle cx="21" cy="21" r="8.2"/></g><circle cx="31" cy="11" r="3" fill="#d2ffec"/></svg><span>ORION</span><span class="product">Video Intelligence</span></div>
+    <span class="privacy"><i></i> Lokalnie</span>
+  </div></header>
+  <main>
+    <div class="page-heading"><h1>Analiza filmu</h1><p>Sprawdź klatki, parametry obrazu i napisy z nagrania na swoim urządzeniu.</p></div>
+    <div class="layout">
+      <section class="panel source" aria-labelledby="input-title">
+        <h2 id="input-title">Materiał źródłowy</h2>
+        <div class="drop" id="drop">
+          <svg aria-hidden="true" viewBox="0 0 40 36" width="40" height="36" fill="none"><path d="M4 10V7a3 3 0 0 1 3-3h6m14 0h6a3 3 0 0 1 3 3v3M4 26v3a3 3 0 0 0 3 3h6m14 0h6a3 3 0 0 0 3-3v-3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="m17 11 10 7-10 7z" fill="currentColor"/></svg>
+          <strong id="filename">Wybierz film z urządzenia</strong>
+          <span id="filehint">MP4, MOV lub WebM · do 512 MiB</span>
+          <label class="picker primary touch" for="video-file">Wybierz film<input id="video-file" type="file" accept=".mp4,.mov,.webm,.m4v,video/mp4,video/quicktime,video/webm"></label>
+        </div>
+        <div class="file-options">
+          <div class="control"><label for="interval">Odstęp między klatkami</label><select id="interval"><option value="2">2 sekundy</option><option value="5">5 sekund</option><option value="10" selected>10 sekund</option><option value="30">30 sekund</option></select></div>
+          <div class="control"><span>Napisy <small>(opcjonalnie)</small></span><label class="picker secondary" for="subs-file"><span id="subs-name">Dodaj SRT / VTT</span><input id="subs-file" type="file" accept=".srt,.vtt,text/vtt"></label></div>
+        </div>
+        <button id="remove-subs" class="link-button" hidden>Usuń wybrane napisy</button>
+        <button type="button" class="primary analyze" id="analyze" disabled>Analizuj film <span aria-hidden="true">→</span></button>
+        <button type="button" class="secondary analyze" id="cancel" hidden>Anuluj analizę</button>
+        <div class="progress-row" id="progress-row" hidden><progress id="progress" max="1"></progress></div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </section>
+      <aside class="right">
+        <section class="panel example"><div class="poster-wrap"><img id="poster" alt="Pierwsza klatka przykładu z celownikiem i napisem ORION"><span class="time-chip">00:24</span></div>
+          <div class="example-body"><h2>Film przykładowy</h2><p>Trzy sceny do sprawdzenia analizy i odczytu tekstu z klatki.</p><button class="secondary" id="demo"><span aria-hidden="true">▷</span> Analizuj przykład</button></div>
+        </section>
+        <details class="privacy-note"><summary>Jak chronione są moje pliki?</summary><p>Film, napisy i odczyt tekstu są przetwarzane w przeglądarce. Wynik pozostaje w otwartej karcie. Opcja „Zapisz na urządzeniu” zachowuje ostatni raport wraz z miniaturami w tej przeglądarce. Możesz go usunąć poniżej.</p></details>
+      </aside>
+    </div>
+    <section class="panel report" id="report" hidden aria-labelledby="report-title">
+      <div class="report-header"><div><p class="eyebrow">WYNIK ANALIZY</p><h2 id="report-title" tabindex="-1">Raport</h2><p id="report-name"></p></div><div class="report-actions"><button class="secondary" id="save">Zapisz na urządzeniu</button><button class="secondary" id="export">Pobierz JSON</button>
+            <button type="button" class="secondary" id="export-evidence" aria-describedby="evidence-hint">Pobierz TXT do ChatGPT</button>
+            <small id="evidence-hint">TXT zawiera czasy, napisy i odczytany OCR, bez klatek i dźwięku. Nic nie jest wysyłane automatycznie.</small></div></div>
+      <dl class="stats"><div><dt>Czas trwania</dt><dd id="duration"></dd></div><div><dt>Wymiary</dt><dd id="dimensions"></dd></div><div><dt>Klatki</dt><dd id="count"></dd></div><div><dt>Rozmiar pliku</dt><dd id="size"></dd></div></dl>
+      <h3>Klatki filmu</h3><p class="hint">Wybierz klatkę, aby powiększyć obraz lub odczytać z niego tekst.</p>
+      <div id="frames" class="frames" aria-label="Próbki klatek"></div>
+      <div class="detail"><figure><img id="selected-frame" alt=""><figcaption id="selected-caption"></figcaption></figure>
+        <div class="ocr"><h3>Tekst z klatki</h3><p class="hint">Pierwsze użycie pobiera moduł OCR. Odczyt odbywa się na urządzeniu.</p><label for="ocr-language">Język tekstu</label><select id="ocr-language"><option value="pol">Polski</option><option value="eng">Angielski</option></select><button id="ocr" class="secondary">Odczytaj tekst z klatki</button><button id="cancel-ocr" class="link-button" hidden>Anuluj odczyt</button><p id="ocr-output" aria-live="polite"></p></div></div>
+      <details class="captions-panel" id="captions-panel"><summary id="caption-title">Napisy</summary><ol id="caption-list"></ol></details>
+      <p class="method">Czas klatki określa pozycję odtwarzacza. Jasność i zmiana obrazu są pomiarami próbek. Rzadkie próbkowanie może pominąć zdarzenie. Aplikacja nie transkrybuje ścieżki audio.</p>
+      <button id="clear" class="link-button">Zamknij raport</button>
+    </section>
+    <section id="saved-section" class="saved panel" hidden><div><h2>Zapisany raport</h2><p id="saved-name"></p></div><div class="report-actions"><button id="open-saved" class="secondary">Otwórz zapisany raport</button><button id="delete" class="link-button">Usuń zapis</button></div><div id="confirm-delete" hidden><p>Usunąć ostatni zapis z tej przeglądarki?</p><button class="secondary" id="delete-yes">Tak, usuń zapis</button> <button class="link-button" id="delete-no">Zachowaj</button></div></section>
+  </main>
+  <noscript>Włącz JavaScript, aby lokalnie analizować filmy.</noscript>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

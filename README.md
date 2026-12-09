@@ -4,7 +4,7 @@ An independent, evidence-first video analysis system designed to make video cont
 
 ## Project status
 
-**Phase 2 — secure source intake (pre-download gate) in progress.** The local CLI supports media probing, bounded frame extraction, and SRT/WebVTT parsing. A standalone HTTPS source-URL preflight validator exists, but it is not exposed as a CLI command and does not download anything. Network downloading remains deliberately disabled until a complete egress boundary is implemented and tested. The upstream `bradautomates/claude-video` project is a technical reference, not a codebase copied wholesale into this repository.
+**Native iOS prototype in development; Python Phase 2 secure source intake remains separate and incomplete.** The local CLI supports media probing, bounded frame extraction, and SRT/WebVTT parsing. A standalone HTTPS source-URL preflight validator exists, but it is not exposed as a CLI command and does not download anything. Network downloading remains deliberately disabled until a complete egress boundary is implemented and tested. The upstream `bradautomates/claude-video` project is a technical reference, not a codebase copied wholesale into this repository.
 
 ## Goals
 
@@ -45,7 +45,7 @@ An independent, evidence-first video analysis system designed to make video cont
 
 ## Development
 
-The current milestone focuses on deterministic local processing, source URL pre-validation, and reproducible security tests. URL downloading, transcription, model calls, and cloud transfer are not implemented; URL validation alone does not authorize network access. See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Threat Model](docs/THREAT_MODEL.md), [Decisions](docs/DECISIONS.md), and the [Black Box](docs/BLACK_BOX.md).
+The Python CLI remains local-only and does not download URLs, transcribe, call an AI model, or upload media. The native iOS prototype separately implements an on-device Speech path and Vision evidence; actual language availability, quality and real-device behavior are not verified. URL validation alone does not authorize network access. See [Architecture](docs/ARCHITECTURE.md), [Security](docs/SECURITY.md), [Threat Model](docs/THREAT_MODEL.md), [Decisions](docs/DECISIONS.md), and the [Black Box](docs/BLACK_BOX.md).
 
 ## Upstream reference
 
@@ -78,7 +78,8 @@ orion-video captions ./captions.vtt
 The current MVP operates on local files only. It does not download URLs, transcribe audio, call an AI model, or upload media. Frame extraction requires FFmpeg/FFprobe installed separately; installing a similarly named Python package is not sufficient.
 
 
-## Mobile-first product direction
+## Mobile product direction
 
-ORION is intended to become usable from a smartphone by people who do not own a computer. The planned end-user client is a responsive web application / PWA; video processing will run in an isolated backend worker rather than on the phone. This is a product direction, not implemented functionality. There is currently no mobile UI, backend API, upload service, job queue, or public deployment. See [Mobile Product Specification](docs/MOBILE_PRODUCT_SPEC.md), [Mobile API Contract](docs/MOBILE_API_CONTRACT.md), [Agent Operating Rules](AGENTS.md), and [Video Evaluation Protocol](docs/VIDEO_EVALUATION_PROTOCOL.md).
+The approved direction is a local-first native iOS app, with Android work requested after the iOS work. The native prototype has an import flow, sampled OCR and uncertain image labels, optional on-device-only speech transcription, local storage of the most recent report, and deliberate sharing. These are development-stage features; a real-device acceptance test, uninterrupted recovery, representative-quality evaluation and full semantic video understanding remain outstanding. TestFlight is deferred by the owner.
 
+The earlier phone-browser/PWA and isolated-backend proposal remains historical design material and is not the active native implementation. There is no production backend, automatic URL download, paid provider, or deployed mobile service. See [iOS status](ios/MIGRATION_STATUS.md), [Black Box](docs/BLACK_BOX.md), [Agent Operating Rules](AGENTS.md), and [Video Evaluation Protocol](docs/VIDEO_EVALUATION_PROTOCOL.md).

@@ -10,10 +10,25 @@ targets:
     type: application
     platform: iOS
     sources: [App]
+    scheme:
+      testTargets:
+        - OrionUITests
     dependencies:
       - package: OrionMedia
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.orion.video
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "ORION używa lokalnego rozpoznawania mowy do przygotowania transkrypcji filmu."
+        SWIFT_VERSION: "5.0"
+  OrionUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Orion
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.orion.video.uitests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"

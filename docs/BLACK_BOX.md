@@ -2,6 +2,22 @@
 
 This file is the durable handoff log for future AI agents and contributors. Update it whenever a meaningful decision, failure, test result, or implementation change occurs.
 
+## Browser parity audit and local evidence export — 2026-12-09
+
+- The original /watch-inspired goal was timestamped visual and audio evidence for ChatGPT, from a local video or a supported link. Browser release a7a6dd9 verifies sampled frames, caption-file import, optional frame OCR, and local JSON reports; this is not visual scene understanding or speech transcription.
+- Added explicit text-only export with playback positions, frame metrics, cached OCR, and imported captions. Export bounds and labels source text as data, and includes no images or audio. The browser does not share it automatically. Tested with the existing media suite and three additional evidence tests (12 passed).
+- Remaining acceptance: direct public link import without a server-side media proxy, timestamped on-device speech transcription, semantic image analysis, and testing on physical iPhone/Android. Keep the offline/local rule, do not add a remote inference service, and verify any pinned local ASR runtime with permitted Polish/English audio and a network trace before offering it.
+
+
+### Browser verification of candidate 661b4ff — 2026-12-09
+
+- Headless Chromium at a 390 × 844 viewport: built-in H.264 example exported the expected TXT, including the 20 s timestamp and no image data. Existing and new unit tests: 12 passed.
+- Public-media files were explicitly downloaded before use and passed through candidate's real local file picker and JSON report. After page load, zero HTTP requests during import, analysis and export: [MDN Flower WebM](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm) 5.059 s at 960 × 540 and 3 frames; [MDN Flower MP4](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4) 5.055 s at 960 × 540 and 3 frames; [MDN Rabbit MP4](https://mdn.github.io/learning-area/html/multimedia-and-embedding/video-and-audio-content/rabbit320.mp4) 7.8 s at 320 × 240 and 4 frames; [Sintel excerpt](https://raw.githubusercontent.com/mdn/shared-assets/main/videos/sintel-short.mp4) 120 s at 720 × 306 and 12 frames. Separate cloud Chrome check on the publicly deployed baseline passed Flower WebM (frames at 0, 2 and 4 s).
+- Replacing the existing public deployment was blocked pending explicit approval. Live remains on the previous release; no production URL or security changes were made by candidate. Test here is not acceptance on a physical device.
+
+
+- **Published after explicit approval:** AppDeploy snapshot `1796789184881`, same public URL, READY; frontend and network QA reported no errors. Independent live Chromium smoke (390 × 844) returned HTTP 200, analyzed the example into 3 frames, downloaded `orion-do-analizy.txt`, found the 20 s evidence timestamp and confirmed that no image data appeared in TXT. Not a physical iPhone test. The only AppDeploy advisory was that the test manifest has 6 scenarios rather than the suggested 3–5.
+
 
 ## Current handoff: backend evidence, iPhone acceptance ahead — 2026-12-07
 
@@ -581,3 +597,146 @@ The user reported a stream interruption and asked to audit and resume. Re-checke
 - Third-party skill audit remains targeted static/manual review, not a complete malware/supply-chain scan. Dangerous upstream examples using host namespaces/runtime sockets and optional package/model installation are explicitly prohibited for ORION worker use.
 - No paid infrastructure/API, production deployment, package install, remote script, credential transfer, or user-media upload was performed.
 - Next engineering gate remains the fail-closed OCI media worker: resolve and pin a verified immutable base image digest, pin Trixie package snapshot/FFmpeg version, build and scan a minimal image, produce SBOM, implement runtime adapter, and prove no-network/filesystem/resource isolation in real integration tests. Only after that should the mobile API/backend be implemented against the contract. Do not merge PR #1 without separate authorization.
+
+
+## Native iOS build checkpoint — 2026-12-08
+
+- Created isolated branch `build/ios-testflight-readiness` from `bootstrap/v1` at `a2f6a72636c63eb71bad01be09e4f8a5cdd28e2d`.
+- Added macOS GitHub Actions workflow to run Swift package tests and build an unsigned iOS Simulator app. Exact workflow commit `23ef55f243341eb52d624b603c3843de8e5ef9f0`: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48029162253 completed successfully, including Swift tests and unsigned simulator build. This is not a signed build, TestFlight upload, simulator interaction, or device test.
+- Owner states they do not have Apple Developer Program membership, so TestFlight distribution is blocked until account membership and signing/access are configured. Do not request or store Apple passwords or private signing material in repository.
+- Follow-up change stages imported local video into a per-run private directory before analysis and removes it at the end; copying runs outside UI and forwards cancellation. Adds targeted staging tests and explicitly labels the current output OCR-only. Its own exact commit requires fresh CI and device testing; not verified by the earlier run.
+- Full video understanding, transcription, report export, persistent progress, real-device tests, signing and delivery remain outstanding.
+
+
+## Native private staging verification — 2026-12-08
+
+- Exact head `f8a6fd3aa7157b33d03b0600c3b46052d8352d66`: macOS iOS workflow https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48029489370 completed successfully. Xcode 16.4; five Swift package tests passed on macOS and the unsigned simulator app built. Linux Python CI https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48029489254 passed. The file-picker flow and deletion were not exercised on a simulator or physical device; process termination may leave temporary files.
+- Follow-up adds an explicitly user-invoked share sheet for a timestamped OCR-only text report and a formatter regression test. It does not transcribe, interpret scenes or automatically transmit media. Validate this follow-up on its own exact head before claiming it passes.
+
+
+## Long-video sampling correction — 2026-12-08
+
+- Source review found that 60 samples at a fixed 10-second interval cover only the first ten minutes even when a longer file is accepted. That could silently omit most of a long video.
+- The follow-up spreads the same 60-frame upper bound across the full duration for videos longer than ten minutes, and adds a regression test for short, 20-minute and six-hour durations. It remains sparse OCR sampling, not comprehensive video understanding; transient events between sampled frames can be missed.
+- Requires fresh exact-head macOS CI and real video/device validation. The preceding OCR share change likewise awaits exact-head verification.
+
+
+## Simulator launch gate — 2026-12-08
+
+- The iOS workflow now attempts to boot an available iPhone simulator, install the unsigned simulator app and launch it. This is a startup smoke, not an interactive test of media selection, report sharing or cancellation.
+- Fresh exact-head CI is required to establish whether this runs successfully on the selected GitHub-hosted macOS environment. No claim is made for TestFlight or a physical iPhone.
+
+
+## Simulator startup time limit — 2026-12-08
+
+- The first simulator startup smoke for `6a78e3f69c9e91d66a53d654f832800422aad3aa` remained in progress for several minutes after the Swift tests and unsigned build passed. Its final outcome was not available at this checkpoint.
+- Added a five-minute limit to the simulator launch step and log the selected simulator ID so an unresponsive simulator cannot hold the full job open for 30 minutes. This changes the workflow, not product behavior. Fresh exact-head CI is required; a timeout is not a successful simulator run.
+
+
+## Offline speech implementation checkpoint — 2026-12-08
+
+- User chose to defer TestFlight and asked to finish iOS first, then begin Android. No paid services or cloud audio transfer are authorized by that choice alone.
+- Added an initial on-device-only Speech framework transcriber. The code checks on-device support, sets requiresOnDeviceRecognition, requests the system permission, segments the audio track, bounds each recognition task, maintains timestamps against the video and attempts to remove each temporary clip. Missing permission or unavailable on-device language fails with an explicit error. No remote model/provider is configured.
+- Speech transcription is not yet wired into the UI at this checkpoint. The code, actual language support, cancellation, audio privacy and output quality require fresh Apple CI and real-device validation. Synthetic planning tests do not establish transcription accuracy.
+- Latest earlier verified source tree: PR CI run 48030947772, synthetic merge commit 99138e7e125a6a996aa1b8114ae1464770d141d4, tree ce593faa36e5bd23160e4895caaf69c7c90beb7c, matching head 7c1a6614fecc695ec0d4ace6d26224f12abc3fdb. Seven Swift tests, unsigned simulator build and simulator startup passed. No device or end-to-end file-picker test.
+
+
+## Offline speech UI integration — 2026-12-08
+
+- Wired optional on-device transcription into the native prototype: language selection, system permission, sequential audio chunks and timestamped words in the UI and share report. Unsupported on-device language or a failure produces a warning and retains the OCR result; cancellation remains explicit. External audio/model transfer is not enabled.
+- Product remains incomplete: model-based visual interpretation, reliable resumption/persistent reports, broad real-media tests, privacy cleanup under abrupt termination, and real-device acceptance are outstanding.
+- The previous Apple CI run for speech core reached a successful macOS Swift test step; final runtime and this integration's exact-head build/tests require verification. A green synthetic/unit suite does not establish speech model availability or language accuracy.
+
+
+## Local scene classification checkpoint — 2026-12-08
+
+- Added Vision image-classification suggestions with scores alongside OCR for each sampled frame. Classification failures are explicitly marked while OCR is retained. The UI and exported report label classifications as uncertain; score is a model output, not proof, and sparse sampling can miss events.
+- This remains a local deterministic evidence layer, not a multimodal language model or a complete semantic explanation of a video. No media or image is uploaded to an external provider.
+- Requires fresh exact-head Swift/app CI, actual representative images and real-device testing. No quality, supported-language or accuracy claim is made.
+
+
+## Local report persistence checkpoint — 2026-12-08
+
+- Added bounded, atomic JSON storage of the most recent derived report in the app container, with local deletion and error feedback. On iOS, the report uses complete file protection and the report directory is excluded from backup; no original video is intentionally persisted. A failed save is displayed and must not be presented as durable storage.
+- The previous report remains visible during a new run and is replaced only after a new result is produced; sharing and deletion are disabled while a run is active. Tests cover a report round trip, deletion, corrupt data and the size bound.
+- Device backup/exclusion, file-protection behavior, user interaction and cleanup after force termination remain unverified. Only the most recent report is retained; long-running job resumption and a full history are not implemented.
+
+
+## Generated-media integration test — 2026-12-08
+
+- Added an AVFoundation integration test that creates a synthetic H.264 video, inspects it through MediaEngine, checks three frame timestamps, and confirms audio extraction rejects a video with no audio track.
+- This exercises real media creation/decoding in the macOS test environment, without user footage. It does not test speech recognition, real-world codecs, memory/thermal limits, an iPhone or full semantic video interpretation.
+- The new test and all recent persistence/speech/image changes require latest-head CI and device validation.
+
+
+## Actual frame-timestamp defect — 2026-12-08
+
+- The new synthetic-video integration test failed on exact head `ca04b252a8d27163d0a4c67426cbea8f5920bb2d`, run https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48034086397. Requests at 1 and 2 seconds both returned actual timestamp 0. The remaining macOS Swift tests passed.
+- Root cause in the reviewed code: AVAssetImageGenerator used default, unconstrained time tolerances, so it could choose an earlier keyframe. The fix requests zero time tolerance on either side while continuing to record actualTime. This may require more decoding and its performance must be measured on actual devices.
+- The integration test remains unchanged and is expected to validate the correction. Fresh exact-head CI is required; do not describe the fix as verified before that run.
+- Also corrected the report UI so it distinguishes a report saved to local storage from an unsaved in-memory result if persistence fails.
+
+
+## Frame repair verified and startup cleanup — 2026-12-08
+
+- Exact head `e150c753c4e5a68a74234de5234bc3be78ad9ca3`: https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48034438429 succeeded; 14 Swift tests passed, including generated H.264 media with timestamp assertions; unsigned iOS Simulator build and simulator launch passed. Python CI push also passed. This does not verify speech accuracy or iPhone execution.
+- After stream interruption, resumed from that head. Added one-time startup cleanup for directories under the app temporary directory named `orion-` plus a valid UUID. It skips unrelated paths and symbolic links. Cleanup errors are shown, and temporary working directories request complete iOS file protection. The UI also reports cleanup errors at the end of a run.
+- Added a regression test with abandoned and unrelated directories and a symlink. Exact-head tests and real-device file-protection / interruption behavior are pending. It is not a guarantee of deletion from storage hardware or backups.
+
+
+## Recovery, documentation and readable transcript — 2026-12-08
+
+- Resumed after an interrupted stream. At the start, exact head `e150c753c4e5a68a74234de5234bc3be78ad9ca3` had a successful push iOS workflow with 14 Swift tests, generated H.264 timestamp regression, unsigned simulator build and simulator startup.
+- Added one-time cleanup of orphaned app-created temporary directories and iOS file-protection settings on follow-up head `934bb6b85b083c519b7f2052fd4bf08a7f2e391b`. Its Swift tests reached success; complete exact-head CI must be checked separately.
+- Updated outdated README, iOS status, agent mission and historical PWA spec to reflect the owner's local-first native iOS direction and the later Android request. The legacy Python CLI and isolated-backend restrictions remain in force; no new paid service or cloud transfer is enabled.
+- Added bounded transcript phrase grouping to improve readability while retaining word-level timestamps in the persisted data. Tests cover a pause and word preservation. Exact-head tests and real-device speech quality remain pending.
+
+
+## Synthetic audio export coverage — 2026-12-08
+
+- Refactored the on-device speech audio-chunk exporter into a testable unit without changing the network policy. It refuses to overwrite an existing destination and attempts to remove partial output after errors or cancellation.
+- Added an AVFoundation test that creates a synthetic two-second silent CAF, exports a one-second M4A interval, checks its duration, and verifies that an existing destination is not overwritten. It tests audio export, not actual speech recognition or accuracy.
+- Latest prior iOS CI for `03bb550fd9117c282efd4603e043e6a80085be7b` had passed the Swift test step and simulator build, but simulator launch was still pending when this note was written. Validate the follow-up on its own head.
+
+
+## Actual processing progress — 2026-12-08
+
+- Added progress reporting after each successfully processed video frame and each successfully completed audio-recognition chunk. The UI distinguishes initial copying, image analysis, speech preparation and audio chunks. It does not claim progress through a clip that has not completed.
+- Extended the synthetic-video integration test to verify that frame progress is reported in order and only after each frame is consumed. Latest-head compilation, tests and device behavior remain to be checked.
+- Previous source tree for `03bb550fd9117c282efd4603e043e6a80085be7b` passed PR CI: 17 Swift tests, unsigned simulator build and simulator startup, run 48036630567 (synthetic merge tree identical to the branch tree). It did not establish speech accuracy.
+
+
+## iOS interface smoke test checkpoint — 2026-12-08
+
+- Added a native XCUITest target to check that the main screen opens and that the user can toggle offline speech recognition. The simulator workflow now invokes the test after installing and launching the app; the Swift test step has a bounded timeout.
+- This does not test real media selection, speech recognition, image quality or iPhone hardware. Test and build success must be established on the exact new head; the test may reveal environment or UI defects.
+
+
+## Synthetic media to report — 2026-12-08
+
+- Extended the generated H.264 integration test beyond frame decoding to run the local report path including Vision OCR and image classification on a synthetic frame, then inspect the resulting report and confirm the transcript is absent when none was requested.
+- This is one deterministic, silent synthetic clip, not a complete real-world corpus or a speech/model quality test. Latest exact-head Apple CI and real-device acceptance remain necessary.
+
+
+## Local media external-reference restriction — 2026-12-08
+
+- Source review found that native iOS AVURLAsset instances were constructed using the default reference policy. Container files can reference media outside their own file; a local path alone does not prove that external references are disallowed.
+- Centralized construction of local AVURLAsset instances and explicitly set AVURLAssetReferenceRestrictionsKey to AVAssetReferenceRestrictions.forbidAll for inspection, frame extraction, audio export and speech's temporary clip inspection. Non-file URLs are rejected at the helper boundary.
+- Added a unit test checking the effective asset referenceRestrictions value and rejecting an HTTPS input. The generated valid H.264 integration test remains in place.
+- Apple documentation: https://developer.apple.com/documentation/avfoundation/avurlassetreferencerestrictionskey and https://developer.apple.com/documentation/avfoundation/avassetreferencerestrictions/forbidall.
+- This is a hardening measure, not proof that all malformed media, HLS or network access attempts are blocked. Real malicious-reference integration tests, Apple CI on this exact head, and real-device checks are required.
+
+
+## Simulator UI test failure and follow-up — 2026-12-08
+
+- PR run https://github.com/jakubszulcu-dev/ORION--VIDEO-INTELIGENCE/actions/runs/48038546420 failed on UI test `testMainScreenAndSpeechToggle`. The screen and switch existed, but tapping the switch accessibility element's default center produced the unchanged value `1`. Exact tested synthetic merge `c549e2eebdfc990947686ae2eacf691636d0c166` has the same tree as branch head `69a531fc01035ce7a9977278b1d20bf8050f473b`.
+- Hypothesis, not yet proven: SwiftUI exposes the entire toggle row as one accessibility element and its center may target the label, not the actual switch. The follow-up test explicitly taps the trailing switch area, waits for a real value change, then taps again and requires the original value to return. It does not drop the interaction assertion.
+- The issue remains NOT VERIFIED until the new exact-head UI test passes. Physical-device interaction remains untested.
+
+
+## Browser release on AppDeploy — 2026-12-09
+
+- Owner requested the browser edition for iOS and Android on `build/ios-testflight-readiness`. Based on `63d65d15a0b4d00c8c5f34268030f08e3aca3679`. Web sources are in `web/`. The sampling and caption parser port the existing Swift and Python implementations.
+- Published on the free AppDeploy plan: https://orion-video-intelligence-tbhqs8.v2.appdeploy.ai/ (ready, snapshot `1796788301297`). Frontend-only. No uploads, hosted inference, backend or paid services. First OCR use downloads same-origin static WASM and language data. Optional local save/export includes thumbnails, imported captions and OCR results. No speech transcription or scene classification in this edition.
+- Nine Node tests passed. WebKitGTK at a 390px viewport decoded a generated 192×108 H.264 movie with imported SRT; sampled times 0, 5 and 10 seconds; expected pixel changes confirmed. No local HTTP requests occurred between file selection and completed report. Checked save/reload/reopen/delete, JSON, invalid input, cancel/retry and OCR in English and Polish. The test originally found black thumbnails when video was detached; attaching it during sampling corrected measured pixels. OCR on the first complex synthetic design was inaccurate; high-contrast large lettering was recognized in both languages. These checks do not establish OCR accuracy on arbitrary videos.
+- First AppDeploy validation rejected unused PostCSS plugins from its template. Removed those references and deployed. AppDeploy reported empty frontend/network error lists. Cloud Chrome opened the public URL and decoded the example: 24s, 384×216, three samples. Polish OCR visibly returned ORION VIDEO and SCENA. No physical iPhone or Android handset was available for acceptance. Tests ran locally or through AppDeploy; skip additional GitHub hosted CI for this source-and-journal push to avoid billable runner work.
